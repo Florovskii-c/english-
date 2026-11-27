@@ -806,11 +806,10 @@ const myName = tgUser ? (tgUser.first_name + (tgUser.last_name ? ' ' + tgUser.la
 async function syncScore() {
   if (!myId || SB_URL.includes("СЮДА")) return;
   try {
-    await fetch(`${SB_URL}/rest/v1/leaderboard`, {
+    await fetch(`${SB_URL}/rest/v1/leaderboard?on_conflict=user_id`, {
       method: 'POST',
       headers: {
         'apikey': SB_KEY,
-        'Authorization': 'Bearer ' + SB_KEY,
         'Content-Type': 'application/json',
         'Prefer': 'resolution=merge-duplicates'
       },
@@ -826,9 +825,13 @@ async function loadTop() {
   await syncScore();
   try {
     const res = await fetch(`${SB_URL}/rest/v1/leaderboard?select=user_id,name,xp&order=xp.desc&limit=10`, {
-      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+      headers: { 'apikey': SB_KEY }
     });
     const rows = await res.json();
+    if (!res.ok) {
+      box.innerText = "Ошибка базы: " + (rows.message || res.status);
+      return;
+    }
     if (!rows.length) { box.innerText = "Пока никого нет. Стань первым!"; return; }
     box.innerHTML = rows.map((r, i) => {
       const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
@@ -838,7 +841,7 @@ async function loadTop() {
         <span style="font-weight:800;color:#d97706">⚡ ${r.xp} XP</span>
       </div>`;
     }).join('');
-  } catch (e) { box.innerText = "Ошибка загрузки рейтинга"; }
+  } catch (e) { box.innerText = "Ошибка сети при загрузке"; }
 }
 
 const origAddStat = addStat;
