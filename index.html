@@ -770,8 +770,8 @@ document.getElementById('nb').onclick = () => { bi++; initBuild(); };
 
 document.getElementById('buy').onclick = () => { tg.sendData('open_payment'); tg.close(); };
 renderCard();
-const SB_URL = "СЮДА_ВСТАВЬ_PROJECT_URL";
-const SB_KEY = "СЮДА_ВСТАВЬ_PUBLISHABLE_KEY";
+const SB_URL = "https://eawhdxjvftyfwzyrsphr.supabase.co/rest/v1/";
+const SB_KEY = "sb_publishable_8akGyYFPQR-PLKAPUh_4bw_pCnIZtnV";
 
 const tgUser = tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
 const myId = tgUser ? tgUser.id : 0;
