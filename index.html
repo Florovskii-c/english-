@@ -580,10 +580,22 @@ const sents = [
   {ru:"Удачи в изучении английского языка!",en:["Good","luck","in","learning","the","English","language!"]}
 ];
 
-const todayKey = 'dxp_' + new Date().toDateString();
+const todayStr = new Date().toDateString();
+const todayKey = 'dxp_' + todayStr;
 let xp = Number(localStorage.getItem('xp') || 0);
 let dxp = Number(localStorage.getItem(todayKey) || 0);
 let st = Number(localStorage.getItem('st') || 0);
+
+// Расчёт растущей дневной цели (+15 XP за каждый новый день)
+let activeDays = Number(localStorage.getItem('act_days') || 0);
+const lastDay = localStorage.getItem('last_day');
+if (lastDay !== todayStr) {
+  activeDays += 1;
+  localStorage.setItem('act_days', activeDays);
+  localStorage.setItem('last_day', todayStr);
+}
+const dailyGoal = 50 + (activeDays - 1) * 15;
+
 let lvl = 'easy', ci = 0, qi = 0, li = 0, bi = 0, sel = new Array();
 
 function addStat(pts, reset) {
@@ -594,9 +606,9 @@ function addStat(pts, reset) {
   localStorage.setItem('st', st);
   document.getElementById('xp').innerText = xp;
   document.getElementById('streak').innerText = st;
-  const pct = Math.min(100, Math.round((dxp / 100) * 100));
+  const pct = Math.min(100, Math.round((dxp / dailyGoal) * 100));
   document.getElementById('p-fill').style.width = pct + '%';
-  document.getElementById('p-label').innerText = `${dxp} / 100 XP`;
+  document.getElementById('p-label').innerText = `${dxp} / ${dailyGoal} XP (День ${activeDays})`;
 }
 addStat(0, false);
 
@@ -642,7 +654,7 @@ document.getElementById('tap').onclick = () => {
   const r = document.getElementById('cr');
   r.style.display = r.style.display === 'block' ? 'none' : 'block';
 };
-document.getElementById('nc').onclick = () => { ci++; addStat(5, false); renderCard(); };
+document.getElementById('nc').onclick = () => { ci++; addStat(1, false); renderCard(); };
 document.getElementById('bw').onclick = () => say(db[lvl].at(ci % db[lvl].length).en);
 document.getElementById('be').onclick = () => say(db[lvl].at(ci % db[lvl].length).e1);
 
@@ -656,7 +668,7 @@ document.getElementById('bm').onclick = () => {
   rec.onresult = e => {
     const sp = e.results.item(0).item(0).transcript.toLowerCase().replace(/[.,!?]/g,'').trim();
     const tgWord = db[lvl].at(ci % db[lvl].length).en.toLowerCase();
-    if (sp === tgWord) { el.style.color = '#16a34a'; el.innerText = '✅ Отлично! +15 XP'; addStat(15, false); }
+    if (sp === tgWord) { el.style.color = '#16a34a'; el.innerText = '✅ Отлично! +5 XP'; addStat(5, false); }
     else { el.style.color = '#dc2626'; el.innerText = '❌ Услышано: "' + sp + '"'; }
   };
   rec.onerror = () => { el.style.color = '#d97706'; el.innerText = 'Нет доступа к микрофону'; };
@@ -677,7 +689,7 @@ function makeOptions(cur, boxId, nextId, onWin) {
     const b = document.createElement('button'); b.className = 'opt'; b.innerText = o;
     b.onclick = () => {
       if (done) return; done = true;
-      if (o === cur.ru) { b.classList.add('ok'); addStat(10, false); if (onWin) onWin(); }
+      if (o === cur.ru) { b.classList.add('ok'); addStat(3, false); if (onWin) onWin(); }
       else { b.classList.add('no'); addStat(0, true); }
       document.getElementById(nextId).style.display = 'block';
     };
@@ -736,8 +748,8 @@ document.getElementById('cb').onclick = () => {
   const item = sents.at(bi % sents.length);
   const el = document.getElementById('bst');
   if (sel.map(s => s.t).join(' ') === item.en.join(' ')) {
-    el.style.color = '#16a34a'; el.innerText = '✅ Верно! +20 XP';
-    say(item.en.join(' ')); addStat(20, false);
+    el.style.color = '#16a34a'; el.innerText = '✅ Верно! +7 XP';
+    say(item.en.join(' ')); addStat(7, false);
     document.getElementById('cb').style.display = 'none';
     document.getElementById('nb').style.display = 'block';
   } else {
