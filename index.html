@@ -791,8 +791,8 @@ document.getElementById('nb').onclick = () => { bi++; localStorage.setItem('idx_
 
 document.getElementById('buy').onclick = () => { tg.sendData('open_payment'); tg.close(); };
 renderCard();
-const SB_URL = "https://eawhdxjvftyfwzyrsphr.supabase.co/rest/v1/";
-const SB_KEY = "sb_publishable_8akGyYFPQR-PLKAPUh_4bw_pCnIZtnV";
+const SB_URL = "https://eawhdxjvftyfwzyrsphr.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVhd2hkeGp2ZnR5Znd6eXJzcGhyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3OTYzNjUsImV4cCI6MjExMTM3MjM2NX0.bFehkKnJyl4SR6x0KARfCltrq9FshFAfn3fHng_y9Ss";
 
 const tgUser = tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
 let savedUid = Number(localStorage.getItem('my_uid') || 0);
