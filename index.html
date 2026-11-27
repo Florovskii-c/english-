@@ -77,6 +77,7 @@ select{background:#dcfce7;color:var(--txt);border:1px solid #86efac;border-radiu
   <button type="button" class="tab" data-t="quiz">🎯 Квиз</button>
   <button type="button" class="tab" data-t="listen">🎧 Слух</button>
   <button type="button" class="tab" data-t="build">🧩 Фразы</button>
+  <button type="button" class="tab" data-t="top">🏆 Топ</button>
 </div>
 
 <div class="scr active" id="s-cards">
@@ -132,6 +133,14 @@ select{background:#dcfce7;color:var(--txt);border:1px solid #86efac;border-radiu
   </div>
   <button type="button" class="btn" id="cb">Проверить</button>
   <button type="button" class="btn" id="nb" style="display:none">Следующая фраза →</button>
+</div>
+<div class="scr" id="s-top">
+  <div class="card">
+    <div style="font-size:16px;font-weight:800;margin-bottom:12px;color:#052e16">🏆 Лидеры по опыту</div>
+    <div id="top-list" style="display:flex;flex-direction:column;gap:8px;text-align:left;font-size:14px">
+      Загрузка рейтинга...
+    </div>
+  </div>
 </div>
 
 <button type="button" class="sub" id="buy">⭐ Полный доступ: 49⭐/нед • 149⭐/мес</button>
@@ -761,6 +770,60 @@ document.getElementById('nb').onclick = () => { bi++; initBuild(); };
 
 document.getElementById('buy').onclick = () => { tg.sendData('open_payment'); tg.close(); };
 renderCard();
+const SB_URL = "СЮДА_ВСТАВЬ_PROJECT_URL";
+const SB_KEY = "СЮДА_ВСТАВЬ_PUBLISHABLE_KEY";
+
+const tgUser = tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+const myId = tgUser ? tgUser.id : 0;
+const myName = tgUser ? (tgUser.first_name + (tgUser.last_name ? ' ' + tgUser.last_name : '')) : 'Гость';
+
+async function syncScore() {
+  if (!myId || SB_URL.includes("СЮДА")) return;
+  try {
+    await fetch(`${SB_URL}/rest/v1/leaderboard`, {
+      method: 'POST',
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + SB_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify({ user_id: myId, name: myName, xp: xp })
+    });
+  } catch (e) {}
+}
+
+async function loadTop() {
+  const box = document.getElementById('top-list');
+  if (SB_URL.includes("СЮДА")) { box.innerText = "Не указаны ключи Supabase"; return; }
+  box.innerText = "Обновление...";
+  await syncScore();
+  try {
+    const res = await fetch(`${SB_URL}/rest/v1/leaderboard?select=user_id,name,xp&order=xp.desc&limit=10`, {
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+    });
+    const rows = await res.json();
+    if (!rows.length) { box.innerText = "Пока никого нет. Стань первым!"; return; }
+    box.innerHTML = rows.map((r, i) => {
+      const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
+      const isMe = r.user_id === myId ? 'background:#dcfce7;border:1px solid #16a34a;' : 'background:#f8fafc;border:1px solid #e2e8f0;';
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;${isMe}">
+        <span style="font-weight:700;color:#052e16">${medal} ${r.name}</span>
+        <span style="font-weight:800;color:#d97706">⚡ ${r.xp} XP</span>
+      </div>`;
+    }).join('');
+  } catch (e) { box.innerText = "Ошибка загрузки рейтинга"; }
+}
+
+const origAddStat = addStat;
+addStat = function(pts, reset) {
+  origAddStat(pts, reset);
+  if (pts > 0) syncScore();
+};
+
+document.querySelector('[data-t="top"]').addEventListener('click', loadTop);
+syncScore();
+
 </script>
 </body>
 </html>
