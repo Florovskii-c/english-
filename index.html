@@ -9,15 +9,21 @@
 :root{--bg:#f0fdf4;--card:#ffffff;--acc:#16a34a;--grn:#15803d;--red:#dc2626;--txt:#14532d;--mut:#64748b;--brd:#bbf7d0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--txt);margin:0;padding:12px;display:flex;flex-direction:column;align-items:center;min-height:100vh}
-.top{width:100%;max-width:380px;display:flex;justify-content:space-between;align-items:center;background:var(--card);padding:10px 14px;border-radius:14px;margin-bottom:10px;border:1px solid var(--brd);box-shadow:0 2px 8px rgba(22,163,74,.08)}
+.tbar{width:100%;max-width:380px;background:#dcfce7;color:#15803d;padding:6px 12px;border-radius:10px;font-size:12px;font-weight:700;text-align:center;margin-bottom:8px;border:1px solid #86efac}
+.top{width:100%;max-width:380px;background:var(--card);padding:10px 14px;border-radius:14px;margin-bottom:10px;border:1px solid var(--brd);box-shadow:0 2px 8px rgba(22,163,74,.08)}
+.top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .stat{font-size:14px;font-weight:700}
-select{background:#dcfce7;color:var(--txt);border:1px solid #86efac;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700;outline:none}
-.tabs{display:flex;width:100%;max-width:380px;background:var(--card);padding:4px;border-radius:12px;margin-bottom:12px;gap:4px;border:1px solid var(--brd)}
-.tab{flex:1;background:transparent;color:var(--mut);border:none;padding:9px 4px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer}
+select{background:#dcfce7;color:var(--txt);border:1px solid #86efac;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700;outline:none}
+.p-wrap{width:100%;background:#dcfce7;height:8px;border-radius:6px;overflow:hidden}
+.p-fill{height:100%;background:linear-gradient(90deg,#22c55e,#16a34a);width:0%;transition:width .3s ease}
+.p-txt{font-size:11px;color:var(--mut);font-weight:600;margin-top:4px;display:flex;justify-content:space-between}
+.tabs{display:flex;width:100%;max-width:380px;background:var(--card);padding:4px;border-radius:12px;margin-bottom:12px;gap:3px;border:1px solid var(--brd)}
+.tab{flex:1;background:transparent;color:var(--mut);border:none;padding:8px 2px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer}
 .tab.active{background:var(--acc);color:#fff}
 .scr{display:none;width:100%;max-width:380px;flex-direction:column;align-items:center}
 .scr.active{display:flex}
-.card{background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:22px 16px;width:100%;text-align:center;box-shadow:0 6px 18px rgba(22,163,74,.1)}
+.card{background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:20px 16px;width:100%;text-align:center;box-shadow:0 6px 18px rgba(22,163,74,.1);position:relative}
+.cnt{font-size:11px;color:var(--mut);font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
 .word{font-size:28px;font-weight:800;margin-bottom:4px;color:#052e16}
 .tr{font-size:15px;color:var(--acc);margin-bottom:10px;font-weight:600}
 .rus{font-size:20px;color:#15803d;font-weight:700;margin:8px 0;padding:8px;background:#dcfce7;border-radius:10px;display:none}
@@ -37,25 +43,45 @@ select{background:#dcfce7;color:var(--txt);border:1px solid #86efac;border-radiu
 .chip.used{opacity:.3;pointer-events:none}
 .btn{background:var(--acc);color:#fff;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;width:100%;margin-top:12px;cursor:pointer;box-shadow:0 4px 12px rgba(22,163,74,.25)}
 .sub{background:linear-gradient(90deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:12px;padding:12px;font-size:14px;font-weight:700;width:100%;max-width:380px;margin-top:auto;cursor:pointer}
+.big-play{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;width:72px;height:72px;border-radius:50%;font-size:30px;cursor:pointer;margin:10px auto;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(22,163,74,.3)}
+.big-play:active{transform:scale(.94)}
+#lock-screen{display:none;position:fixed;inset:0;background:rgba(240,253,244,.98);z-index:999;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 </style>
 </head>
 <body>
-<div class="top">
-  <div class="stat">🔥 <span id="streak">0</span></div>
-  <div class="stat" style="color:#d97706">⚡ <span id="xp">0</span> XP</div>
-  <select id="lvl">
-    <option value="easy">🌱 Начальный</option>
-    <option value="med">🚀 Средний</option>
-    <option value="hard">💎 Продвинутый</option>
-  </select>
+<div class="tbar" id="timer-bar">⏳ Проверка доступа...</div>
+
+<div id="lock-screen">
+  <div style="font-size:48px;margin-bottom:12px">🔒</div>
+  <h2 style="margin:0 0 8px 0;color:#052e16">Пробный период завершён</h2>
+  <p style="color:#475569;font-size:15px;max-width:300px;margin:0 0 24px 0;line-height:1.4">Твои 3 бесплатных часа закончились. Оформи подписку, чтобы продолжить обучение!</p>
+  <button type="button" onclick="tg.sendData('open_payment');tg.close();" style="background:linear-gradient(90deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:14px;padding:16px 24px;font-size:16px;font-weight:700;width:100%;max-width:300px;cursor:pointer">⭐ Выбрать тариф (от 49 Stars)</button>
 </div>
+
+<div class="top">
+  <div class="top-row">
+    <div class="stat">🔥 <span id="streak">0</span></div>
+    <div class="stat" style="color:#d97706">⚡ <span id="xp">0</span> XP</div>
+    <select id="lvl">
+      <option value="easy">🌱 Начальный</option>
+      <option value="med">🚀 Средний</option>
+      <option value="hard">💎 Продвинутый</option>
+    </select>
+  </div>
+  <div class="p-wrap"><div class="p-fill" id="p-fill"></div></div>
+  <div class="p-txt"><span>🎯 Цель дня</span><span id="p-label">0 / 100 XP</span></div>
+</div>
+
 <div class="tabs">
-  <button type="button" class="tab active" data-t="cards">🃏 Карточки</button>
+  <button type="button" class="tab active" data-t="cards">🃏 Слова</button>
   <button type="button" class="tab" data-t="quiz">🎯 Квиз</button>
+  <button type="button" class="tab" data-t="listen">🎧 Слух</button>
   <button type="button" class="tab" data-t="build">🧩 Фразы</button>
 </div>
+
 <div class="scr active" id="s-cards">
   <div class="card">
+    <div class="cnt" id="c-cnt">Слово 1 из 5</div>
     <div id="tap" style="cursor:pointer">
       <div class="word" id="cw">Hello</div>
       <div class="tr" id="ct">[ хэло́у ]</div>
@@ -75,6 +101,7 @@ select{background:#dcfce7;color:var(--txt);border:1px solid #86efac;border-radiu
   </div>
   <button type="button" class="btn" id="nc">Следующее слово →</button>
 </div>
+
 <div class="scr" id="s-quiz">
   <div class="card">
     <div style="font-size:12px;color:var(--mut);margin-bottom:4px">Выбери перевод:</div>
@@ -84,6 +111,17 @@ select{background:#dcfce7;color:var(--txt);border:1px solid #86efac;border-radiu
   <div class="opts" id="qo"></div>
   <button type="button" class="btn" id="nq" style="display:none">Дальше →</button>
 </div>
+
+<div class="scr" id="s-listen">
+  <div class="card">
+    <div style="font-size:12px;color:var(--mut)">Нажми и выбери то, что услышал:</div>
+    <button type="button" class="big-play" id="l-play">🔊</button>
+    <div style="font-size:13px;font-weight:700;color:var(--acc)" id="l-reveal">???</div>
+  </div>
+  <div class="opts" id="lo"></div>
+  <button type="button" class="btn" id="nl" style="display:none">Следующее аудио →</button>
+</div>
+
 <div class="scr" id="s-build">
   <div class="card">
     <div style="font-size:12px;color:var(--mut);margin-bottom:6px">Собери фразу на английском:</div>
@@ -95,10 +133,28 @@ select{background:#dcfce7;color:var(--txt);border:1px solid #86efac;border-radiu
   <button type="button" class="btn" id="cb">Проверить</button>
   <button type="button" class="btn" id="nb" style="display:none">Следующая фраза →</button>
 </div>
+
 <button type="button" class="sub" id="buy">⭐ Полный доступ: 49⭐/нед • 149⭐/мес</button>
 <script>
 const tg = window.Telegram.WebApp;
 tg.expand();
+
+const params = new URLSearchParams(window.location.search);
+const untilSec = Number(params.get('until') || 0);
+
+function checkAccessTimer() {
+  const bar = document.getElementById('timer-bar');
+  const lock = document.getElementById('lock-screen');
+  if (!untilSec) { bar.innerText = "⚠️ Запусти тренажёр через /start в боте"; return; }
+  const diff = untilSec - Math.floor(Date.now() / 1000);
+  if (diff <= 0) { lock.style.display = 'flex'; return; }
+  if (diff > 86400 * 365) { bar.innerText = "👑 Режим администратора (Безлимит)"; return; }
+  const h = Math.floor(diff / 3600), m = Math.floor((diff % 3600) / 60), s = diff % 60;
+  const p = n => String(n).padStart(2, '0');
+  bar.innerText = `⏳ Осталось доступа: ${p(h)}:${p(m)}:${p(s)}`;
+}
+checkAccessTimer();
+setInterval(checkAccessTimer, 1000);
 
 const db = {
   easy: [
@@ -106,21 +162,368 @@ const db = {
     {en:"Friend",tr:"[ фрэнд ]",ru:"Друг",e1:"He is my best friend.",e2:"Он мой лучший друг."},
     {en:"Morning",tr:"[ мо́нин ]",ru:"Утро",e1:"Good morning everyone!",e2:"Доброе утро всем!"},
     {en:"Water",tr:"[ во́тэ ]",ru:"Вода",e1:"Can I have some water?",e2:"Можно мне немного воды?"},
-    {en:"Time",tr:"[ тайм ]",ru:"Время",e1:"We don't have much time.",e2:"У нас не так много времени."}
+    {en:"Time",tr:"[ тайм ]",ru:"Время",e1:"We don't have much time.",e2:"У нас не так много времени."},
+    {en:"Family",tr:"[ фэ́мили ]",ru:"Семья",e1:"I love my family.",e2:"Я люблю свою семью."},
+    {en:"Work",tr:"[ вёрк ]",ru:"Работа",e1:"I go to work every day.",e2:"Я хожу на работу каждый день."},
+    {en:"House",tr:"[ ха́ус ]",ru:"Дом",e1:"This is a big house.",e2:"Это большой дом."},
+    {en:"Money",tr:"[ ма́ни ]",ru:"Деньги",e1:"Time is money.",e2:"Время — деньги."},
+    {en:"Food",tr:"[ фуд ]",ru:"Еда",e1:"The food is delicious.",e2:"Еда очень вкусная."},
+    {en:"City",tr:"[ си́ти ]",ru:"Город",e1:"I live in a big city.",e2:"Я живу в большом городе."},
+    {en:"Book",tr:"[ бук ]",ru:"Книга",e1:"Read this interesting book.",e2:"Прочитай эту интересную книгу."},
+    {en:"Today",tr:"[ тудэ́й ]",ru:"Сегодня",e1:"What are your plans today?",e2:"Какие у тебя планы сегодня?"},
+    {en:"Tomorrow",tr:"[ тумо́роу ]",ru:"Завтра",e1:"See you tomorrow!",e2:"Увидимся завтра!"},
+    {en:"Always",tr:"[ о́лвэйз ]",ru:"Всегда",e1:"She is always happy.",e2:"Она всегда счастлива."},
+    {en:"Never",tr:"[ нэ́вэ ]",ru:"Никогда",e1:"Never give up!",e2:"Никогда не сдавайся!"},
+    {en:"Help",tr:"[ хэлп ]",ru:"Помощь",e1:"Thank you for your help.",e2:"Спасибо за твою помощь."},
+    {en:"Question",tr:"[ квэ́счн ]",ru:"Вопрос",e1:"I have one question.",e2:"У меня есть один вопрос."},
+    {en:"Answer",tr:"[ а́нсэ ]",ru:"Ответ",e1:"Do you know the answer?",e2:"Ты знаешь ответ?"},
+    {en:"World",tr:"[ вёрлд ]",ru:"Мир",e1:"Travel around the world.",e2:"Путешествуй по миру."},
+    {en:"Person",tr:"[ пё́сн ]",ru:"Человек",e1:"He is a kind person.",e2:"Он добрый человек."},
+    {en:"Year",tr:"[ йи́э ]",ru:"Год",e1:"Happy New Year!",e2:"С Новым годом!"},
+    {en:"Day",tr:"[ дэй ]",ru:"День",e1:"Have a nice day!",e2:"Хорошего дня!"},
+    {en:"Night",tr:"[ найт ]",ru:"Ночь",e1:"Good night, sleep well.",e2:"Спокойной ночи, спи хорошо."},
+    {en:"Week",tr:"[ уи́к ]",ru:"Неделя",e1:"See you next week.",e2:"Увидимся на следующей неделе."},
+    {en:"Month",tr:"[ манс ]",ru:"Месяц",e1:"One month ago.",e2:"Один месяц назад."},
+    {en:"Child",tr:"[ чайлд ]",ru:"Ребёнок",e1:"The child is playing.",e2:"Ребёнок играет."},
+    {en:"Mother",tr:"[ ма́зэ ]",ru:"Мама",e1:"My mother cooks well.",e2:"Моя мама хорошо готовит."},
+    {en:"Father",tr:"[ фа́зэ ]",ru:"Папа",e1:"My father works hard.",e2:"Мой папа много работает."},
+    {en:"Brother",tr:"[ бра́зэ ]",ru:"Брат",e1:"I have an older brother.",e2:"У меня есть старший брат."},
+    {en:"Sister",tr:"[ си́стэ ]",ru:"Сестра",e1:"Her sister is a doctor.",e2:"Её сестра — врач."},
+    {en:"School",tr:"[ скул ]",ru:"Школа",e1:"Children go to school.",e2:"Дети ходят в школу."},
+    {en:"Student",tr:"[ стью́дэнт ]",ru:"Студент / Ученик",e1:"She is a good student.",e2:"Она хорошая ученица."},
+    {en:"Teacher",tr:"[ ти́чэ ]",ru:"Учитель",e1:"Listen to the teacher.",e2:"Слушай учителя."},
+    {en:"Word",tr:"[ вёрд ]",ru:"Слово",e1:"Learn a new word.",e2:"Выучи новое слово."},
+    {en:"Language",tr:"[ лэ́нгвидж ]",ru:"Язык",e1:"English is a global language.",e2:"Английский — мировой язык."},
+    {en:"Country",tr:"[ ка́нтри ]",ru:"Страна",e1:"Russia is a huge country.",e2:"Россия — огромная страна."},
+    {en:"Street",tr:"[ стрит ]",ru:"Улица",e1:"Walk down the street.",e2:"Иди вниз по улице."},
+    {en:"Car",tr:"[ кар ]",ru:"Машина",e1:"He drives a fast car.",e2:"Он водит быструю машину."},
+    {en:"Bus",tr:"[ бас ]",ru:"Автобус",e1:"Take the morning bus.",e2:"Сядь на утренний автобус."},
+    {en:"Train",tr:"[ трэйн ]",ru:"Поезд",e1:"The train arrives at five.",e2:"Поезд прибывает в пять."},
+    {en:"Plane",tr:"[ плэйн ]",ru:"Самолёт",e1:"The plane is in the sky.",e2:"Самолёт в небе."},
+    {en:"Ticket",tr:"[ ти́кит ]",ru:"Билет",e1:"Buy a ticket online.",e2:"Купи билет онлайн."},
+    {en:"Hotel",tr:"[ хоутэ́л ]",ru:"Отель",e1:"Book a room in a hotel.",e2:"Забронируй номер в отеле."},
+    {en:"Room",tr:"[ рум ]",ru:"Комната",e1:"Clean your room please.",e2:"Уберись в своей комнате, пожалуйста."},
+    {en:"Door",tr:"[ дор ]",ru:"Дверь",e1:"Close the door behind you.",e2:"Закрой за собой дверь."},
+    {en:"Window",tr:"[ уи́ндоу ]",ru:"Окно",e1:"Open the window for fresh air.",e2:"Открой окно для свежего воздуха."},
+    {en:"Table",tr:"[ тэ́йбл ]",ru:"Стол",e1:"Put the book on the table.",e2:"Положи книгу на стол."},
+    {en:"Chair",tr:"[ чэ́а ]",ru:"Стул",e1:"Sit on this chair.",e2:"Сядь на этот стул."},
+    {en:"Phone",tr:"[ фо́ун ]",ru:"Телефон",e1:"Call me on my phone.",e2:"Позвони мне на телефон."},
+    {en:"Computer",tr:"[ компью́тэ ]",ru:"Компьютер",e1:"Work on the computer.",e2:"Работать за компьютером."},
+    {en:"Game",tr:"[ гэйм ]",ru:"Игра",e1:"Let's play a new game.",e2:"Давай сыграем в новую игру."},
+    {en:"Music",tr:"[ мью́зик ]",ru:"Музыка",e1:"I listen to music daily.",e2:"Я слушаю музыку каждый день."},
+    {en:"Movie",tr:"[ му́ви ]",ru:"Фильм",e1:"Watch a good movie tonight.",e2:"Посмотри хороший фильм сегодня вечером."},
+    {en:"Coffee",tr:"[ ко́фи ]",ru:"Кофе",e1:"Drink hot coffee in the morning.",e2:"Пить горячий кофе по утрам."},
+    {en:"Tea",tr:"[ ти ]",ru:"Чай",e1:"Would you like some tea?",e2:"Не хотите ли чаю?"},
+    {en:"Bread",tr:"[ брэд ]",ru:"Хлеб",e1:"Buy fresh bread at the shop.",e2:"Купи свежий хлеб в магазине."},
+    {en:"Apple",tr:"[ эпл ]",ru:"Яблоко",e1:"Eat a red apple.",e2:"Съешь красное яблоко."},
+    {en:"Shop",tr:"[ шоп ]",ru:"Магазин",e1:"The shop is open now.",e2:"Магазин сейчас открыт."},
+    {en:"Price",tr:"[ прайс ]",ru:"Цена",e1:"Check the price first.",e2:"Сначала проверь цену."},
+        {en:"Name",tr:"[ нэйм ]",ru:"Имя",e1:"What is your name?",e2:"Как тебя зовут?"},
+    {en:"Number",tr:"[ на́мбэ ]",ru:"Номер / Число",e1:"Write down my phone number.",e2:"Запиши мой номер телефона."},
+    {en:"Color",tr:"[ ка́лэ ]",ru:"Цвет",e1:"Blue is my favorite color.",e2:"Синий — мой любимый цвет."},
+    {en:"White",tr:"[ уа́йт ]",ru:"Белый",e1:"Snow is white and cold.",e2:"Снег белый и холодный."},
+    {en:"Black",tr:"[ блэк ]",ru:"Чёрный",e1:"He wears a black jacket.",e2:"Он носит чёрную куртку."},
+    {en:"Green",tr:"[ грин ]",ru:"Зелёный",e1:"Green is the color of nature.",e2:"Зелёный — цвет природы."},
+    {en:"Red",tr:"[ рэд ]",ru:"Красный",e1:"Stop at the red light.",e2:"Остановись на красный свет."},
+    {en:"Big",tr:"[ биг ]",ru:"Большой",e1:"They have a big dog.",e2:"У них большая собака."},
+    {en:"Small",tr:"[ смол ]",ru:"Маленький",e1:"It is a small problem.",e2:"Это маленькая проблема."},
+    {en:"Good",tr:"[ гуд ]",ru:"Хороший",e1:"You did a good job!",e2:"Ты проделал хорошую работу!"},
+    {en:"Bad",tr:"[ бэд ]",ru:"Плохой",e1:"Today is bad weather.",e2:"Сегодня плохая погода."},
+    {en:"New",tr:"[ нью ]",ru:"Новый",e1:"I bought a new phone.",e2:"Я купил новый телефон."},
+    {en:"Old",tr:"[ о́улд ]",ru:"Старый",e1:"This is an old building.",e2:"Это старое здание."},
+    {en:"Fast",tr:"[ фаст ]",ru:"Быстрый",e1:"He is a fast runner.",e2:"Он быстрый бегун."},
+    {en:"Slow",tr:"[ сло́у ]",ru:"Медленный",e1:"The internet is very slow.",e2:"Интернет очень медленный."},
+    {en:"Hot",tr:"[ хот ]",ru:"Горячий / Жаркий",e1:"Be careful, the soup is hot.",e2:"Осторожно, суп горячий."},
+    {en:"Cold",tr:"[ ко́улд ]",ru:"Холодный",e1:"Winter is very cold here.",e2:"Зима здесь очень холодная."},
+    {en:"Easy",tr:"[ и́зи ]",ru:"Лёгкий",e1:"This test is very easy.",e2:"Этот тест очень лёгкий."},
+    {en:"Hard",tr:"[ хард ]",ru:"Трудный / Твёрдый",e1:"Work hard to achieve goals.",e2:"Работай усердно, чтобы достичь целей."},
+    {en:"Happy",tr:"[ хэ́пи ]",ru:"Счастливый",e1:"We are happy to see you.",e2:"Мы счастливы видеть тебя."},
+    {en:"Sad",tr:"[ сэд ]",ru:"Грустный",e1:"Why do you look so sad?",e2:"Почему ты выглядишь таким грустным?"},
+    {en:"Tired",tr:"[ та́йэд ]",ru:"Уставший",e1:"I am tired after work.",e2:"Я устал после работы."},
+    {en:"Hungry",tr:"[ ха́нгри ]",ru:"Голодный",e1:"Let's eat, I am hungry.",e2:"Давай поедим, я голоден."},
+    {en:"Ready",tr:"[ рэ́ди ]",ru:"Готовый",e1:"Are you ready to start?",e2:"Ты готов начать?"},
+    {en:"Free",tr:"[ фри ]",ru:"Свободный / Бесплатный",e1:"Are you free tonight?",e2:"Ты свободен сегодня вечером?"},
+    {en:"Busy",tr:"[ би́зи ]",ru:"Занятой",e1:"Sorry, I am busy right now.",e2:"Извини, я сейчас занят."},
+    {en:"Right",tr:"[ райт ]",ru:"Правильный / Правый",e1:"You are absolutely right.",e2:"Ты абсолютно прав."},
+    {en:"Wrong",tr:"[ ронг ]",ru:"Неправильный",e1:"This is the wrong number.",e2:"Это неправильный номер."},
+    {en:"Open",tr:"[ о́упэн ]",ru:"Открывать",e1:"Please open the box.",e2:"Пожалуйста, открой коробку."},
+    {en:"Close",tr:"[ кло́уз ]",ru:"Закрывать",e1:"Close your eyes and relax.",e2:"Закрой глаза и расслабься."},
+    {en:"Start",tr:"[ старт ]",ru:"Начинать",e1:"Let's start the lesson.",e2:"Давай начнём урок."},
+    {en:"Stop",tr:"[ стоп ]",ru:"Останавливаться",e1:"Stop talking and listen.",e2:"Перестань разговаривать и слушай."},
+    {en:"Go",tr:"[ го́у ]",ru:"Идти / Ехать",e1:"I need to go home now.",e2:"Мне нужно идти домой сейчас."},
+    {en:"Come",tr:"[ кам ]",ru:"Приходить",e1:"Come here for a second.",e2:"Подойди сюда на секунду."},
+    {en:"See",tr:"[ си ]",ru:"Видеть",e1:"I can see the mountains.",e2:"Я вижу горы."},
+    {en:"Look",tr:"[ лук ]",ru:"Смотреть",e1:"Look at this beautiful picture.",e2:"Посмотри на эту красивую картинку."},
+    {en:"Listen",tr:"[ ли́сн ]",ru:"Слушать",e1:"Listen carefully to the audio.",e2:"Внимательно слушай аудио."},
+    {en:"Speak",tr:"[ спик ]",ru:"Говорить",e1:"Do you speak English?",e2:"Ты говоришь по-английски?"},
+    {en:"Read",tr:"[ рид ]",ru:"Читать",e1:"I like to read before sleep.",e2:"Я люблю читать перед сном."},
+    {en:"Write",tr:"[ райт ]",ru:"Писать",e1:"Write your name here.",e2:"Напиши своё имя здесь."},
+    {en:"Know",tr:"[ но́у ]",ru:"Знать",e1:"I know this place well.",e2:"Я хорошо знаю это место."},
+    {en:"Think",tr:"[ синк ]",ru:"Думать",e1:"I think it is a great idea.",e2:"Я думаю, это отличная идея."},
+    {en:"Want",tr:"[ уо́нт ]",ru:"Хотеть",e1:"I want to learn fast.",e2:"Я хочу учиться быстро."},
+    {en:"Need",tr:"[ нид ]",ru:"Нуждаться",e1:"We need more practice.",e2:"Нам нужно больше практики."},
+    {en:"Like",tr:"[ лайк ]",ru:"Нравиться / Любить",e1:"I like this green design.",e2:"Мне нравится этот зелёный дизайн."},
+    {en:"Love",tr:"[ лав ]",ru:"Любить",e1:"I love traveling abroad.",e2:"Я обожаю путешествовать за границу."},
+    {en:"Buy",tr:"[ бай ]",ru:"Покупать",e1:"Where can I buy water?",e2:"Где я могу купить воду?"},
+    {en:"Pay",tr:"[ пэй ]",ru:"Платить",e1:"Can I pay by card?",e2:"Могу я оплатить картой?"},
+    {en:"Find",tr:"[ файнд ]",ru:"Находить",e1:"Help me find my keys.",e2:"Помоги мне найти ключи."},
+    {en:"Give",tr:"[ гив ]",ru:"Давать",e1:"Give me five minutes.",e2:"Дай мне пять минут."},
+    {en:"Take",tr:"[ тэйк ]",ru:"Брать",e1:"Take an umbrella with you.",e2:"Возьми с собой зонт."},
+    {en:"Make",tr:"[ мэйк ]",ru:"Делать / Создавать",e1:"Make a cup of tea.",e2:"Сделай чашку чая."},
+    {en:"Wait",tr:"[ уэ́йт ]",ru:"Ждать",e1:"Please wait for me here.",e2:"Пожалуйста, подожди меня здесь."},
+    {en:"Sleep",tr:"[ слип ]",ru:"Спать",e1:"I usually sleep eight hours.",e2:"Я обычно сплю восемь часов."},
+    {en:"Eat",tr:"[ ит ]",ru:"Есть / Кушать",e1:"What do you want to eat?",e2:"Что ты хочешь съесть?"},
+    {en:"Drink",tr:"[ дринк ]",ru:"Пить",e1:"Drink more clean water.",e2:"Пей больше чистой воды."},
+    {en:"Walk",tr:"[ уо́к ]",ru:"Гулять / Идти пешком",e1:"Let's walk in the park.",e2:"Давай погуляем в парке."},
+    {en:"Run",tr:"[ ран ]",ru:"Бежать",e1:"He runs every morning.",e2:"Он бегает каждое утро."},
+    {en:"Sun",tr:"[ сан ]",ru:"Солнце",e1:"The sun is shining brightly.",e2:"Солнце светит ярко."},
+    {en:"Rain",tr:"[ рэйн ]",ru:"Дождь",e1:"I like the sound of rain.",e2:"Мне нравится шум дождя."}
   ],
-  med: [
+  
+    med: [
     {en:"Opportunity",tr:"[ опэтью́нити ]",ru:"Возможность",e1:"It is a great opportunity.",e2:"Это отличная возможность."},
     {en:"Experience",tr:"[ икспи́риэнс ]",ru:"Опыт",e1:"I have work experience.",e2:"У меня есть опыт работы."},
     {en:"Decision",tr:"[ диси́жн ]",ru:"Решение",e1:"It was a hard decision.",e2:"Это было трудное решение."},
     {en:"Confidence",tr:"[ ко́нфидэнс ]",ru:"Уверенность",e1:"Speak with confidence.",e2:"Говори с уверенностью."},
-    {en:"Improve",tr:"[ импру́в ]",ru:"Улучшать",e1:"I want to improve my skills.",e2:"Я хочу улучшить навыки."}
+    {en:"Improve",tr:"[ импру́в ]",ru:"Улучшать",e1:"I want to improve my skills.",e2:"Я хочу улучшить навыки."},
+    {en:"Success",tr:"[ сэксэ́с ]",ru:"Успех",e1:"Hard work brings success.",e2:"Упорный труд приносит успех."},
+    {en:"Knowledge",tr:"[ но́лидж ]",ru:"Знания",e1:"Knowledge is power.",e2:"Знание — сила."},
+    {en:"Purpose",tr:"[ пё́пэс ]",ru:"Цель / Назначение",e1:"What is your main purpose?",e2:"Какова твоя главная цель?"},
+    {en:"Behavior",tr:"[ бихэ́йвьэ ]",ru:"Поведение",e1:"His behavior was strange.",e2:"Его поведение было странным."},
+    {en:"Environment",tr:"[ инва́йронмэнт ]",ru:"Окружение / Среда",e1:"Protect the environment.",e2:"Защищайте окружающую среду."},
+    {en:"Solution",tr:"[ солю́шн ]",ru:"Решение проблемы",e1:"We found a good solution.",e2:"Мы нашли хорошее решение."},
+    {en:"Responsibility",tr:"[ риспонсиби́лити ]",ru:"Ответственность",e1:"Take responsibility for it.",e2:"Возьми за это ответственность."},
+    {en:"Advantage",tr:"[ эдва́нтидж ]",ru:"Преимущество",e1:"This is our main advantage.",e2:"Это наше главное преимущество."},
+    {en:"Challenge",tr:"[ чэ́линдж ]",ru:"Вызов / Задача",e1:"I am ready for a new challenge.",e2:"Я готов к новому вызову."},
+    {en:"Describe",tr:"[ дискра́йб ]",ru:"Описывать",e1:"Can you describe this place?",e2:"Можешь описать это место?"},
+    {en:"Available",tr:"[ эвэ́йлэбл ]",ru:"Доступный",e1:"Is this room available?",e2:"Эта комната свободна?"},
+    {en:"Necessary",tr:"[ нэ́сэсэри ]",ru:"Необходимый",e1:"Sleep is necessary for health.",e2:"Сон необходим для здоровья."},
+    {en:"Attention",tr:"[ этэ́ншн ]",ru:"Внимание",e1:"Pay attention to details.",e2:"Обращай внимание на детали."},
+    {en:"Probably",tr:"[ про́бэбли ]",ru:"Вероятно",e1:"It will probably rain today.",e2:"Сегодня, вероятно, пойдёт дождь."},
+    {en:"Disappoint",tr:"[ дисэпо́инт ]",ru:"Разочаровать",e1:"I don't want to disappoint you.",e2:"Я не хочу тебя разочаровать."},
+    {en:"Achieve",tr:"[ эчи́в ]",ru:"Достигать",e1:"You can achieve anything.",e2:"Ты можешь достичь чего угодно."},
+    {en:"Develop",tr:"[ дивэ́лэп ]",ru:"Развивать",e1:"Develop your strong sides.",e2:"Развивай свои сильные стороны."},
+    {en:"Suggest",tr:"[ сэджэ́ст ]",ru:"Предлагать",e1:"What do you suggest doing?",e2:"Что ты предлагаешь делать?"},
+    {en:"Require",tr:"[ риква́йэ ]",ru:"Требовать",e1:"This job requires patience.",e2:"Эта работа требует терпения."},
+    {en:"Support",tr:"[ сэпо́рт ]",ru:"Поддержка",e1:"Thank you for your support.",e2:"Спасибо за вашу поддержку."},
+    {en:"Effort",tr:"[ э́фэт ]",ru:"Усилие",e1:"Put more effort into it.",e2:"Приложи к этому больше усилий."},
+    {en:"Result",tr:"[ риза́лт ]",ru:"Результат",e1:"Wait for the final result.",e2:"Жди окончательного результата."},
+    {en:"Reason",tr:"[ ри́зн ]",ru:"Причина",e1:"There is no reason to worry.",e2:"Нет причин для беспокойства."},
+    {en:"Opinion",tr:"[ опи́ньен ]",ru:"Мнение",e1:"In my opinion, it is great.",e2:"По моему мнению, это здорово."},
+    {en:"Choice",tr:"[ чо́йс ]",ru:"Выбор",e1:"You made the right choice.",e2:"Ты сделал правильный выбор."},
+    {en:"Mistake",tr:"[ мистэ́йк ]",ru:"Ошибка",e1:"Learn from your mistakes.",e2:"Учись на своих ошибках."},
+    {en:"Habit",tr:"[ хэ́бит ]",ru:"Привычка",e1:"Reading is a good habit.",e2:"Чтение — хорошая привычка."},
+    {en:"Goal",tr:"[ го́ул ]",ru:"Цель",e1:"Set a clear goal for yourself.",e2:"Поставь перед собой чёткую цель."},
+    {en:"Skill",tr:"[ скил ]",ru:"Навык",e1:"Practice improves any skill.",e2:"Практика улучшает любой навык."},
+    {en:"Ability",tr:"[ эби́лити ]",ru:"Способность",e1:"She has the ability to lead.",e2:"У неё есть способность вести за собой."},
+    {en:"Quality",tr:"[ кво́лити ]",ru:"Качество",e1:"We focus on high quality.",e2:"Мы делаем упор на высокое качество."},
+    {en:"Amount",tr:"[ эма́унт ]",ru:"Количество / Сумма",e1:"A large amount of data.",e2:"Большой объём данных."},
+    {en:"Increase",tr:"[ инкри́с ]",ru:"Увеличивать",e1:"Increase your daily speed.",e2:"Увеличь свою ежедневную скорость."},
+    {en:"Reduce",tr:"[ ридью́с ]",ru:"Уменьшать / Сокращать",e1:"Reduce unnecessary expenses.",e2:"Сократи ненужные расходы."},
+    {en:"Compare",tr:"[ кэмпэ́а ]",ru:"Сравнивать",e1:"Compare these two options.",e2:"Сравни эти два варианта."},
+    {en:"Explain",tr:"[ иксплэ́йн ]",ru:"Объяснять",e1:"Can you explain the rules?",e2:"Можешь объяснить правила?"},
+    {en:"Understand",tr:"[ андэстэ́нд ]",ru:"Понимать",e1:"I understand your point.",e2:"Я понимаю твою точку зрения."},
+    {en:"Remember",tr:"[ римэ́мбэ ]",ru:"Помнить",e1:"Remember to lock the door.",e2:"Не забудь запереть дверь."},
+    {en:"Forget",tr:"[ фогэ́т ]",ru:"Забывать",e1:"Don't forget your passport.",e2:"Не забудь свой паспорт."},
+    {en:"Believe",tr:"[ били́в ]",ru:"Верить",e1:"Believe in yourself always.",e2:"Всегда верь в себя."},
+    {en:"Promise",tr:"[ про́мис ]",ru:"Обещать",e1:"I promise to call you back.",e2:"Я обещаю перезвонить тебе."},
+    {en:"Prepare",tr:"[ припэ́а ]",ru:"Готовиться",e1:"Prepare for the meeting.",e2:"Подготовься к встрече."},
+    {en:"Manage",tr:"[ мэ́нидж ]",ru:"Управлять / Справляться",e1:"How do you manage stress?",e2:"Как ты справляешься со стрессом?"},
+    {en:"Create",tr:"[ криэ́йт ]",ru:"Создавать",e1:"Create something unique.",e2:"Создай что-нибудь уникальное."},
+    {en:"Design",tr:"[ диза́йн ]",ru:"Дизайн / Проектировать",e1:"I love this modern design.",e2:"Мне нравится этот современный дизайн."},
+    {en:"Produce",tr:"[ продью́с ]",ru:"Производить",e1:"They produce electric cars.",e2:"Они производят электромобили."},
+    {en:"Provide",tr:"[ прова́йд ]",ru:"Обеспечивать / Предоставлять",e1:"We provide free delivery.",e2:"Мы предоставляем бесплатную доставку."},
+    {en:"Include",tr:"[ инклу́д ]",ru:"Включать в себя",e1:"Does the price include tax?",e2:"Цена включает налог?"},
+    {en:"Consider",tr:"[ кэнси́дэ ]",ru:"Рассматривать / Считать",e1:"Consider all the facts.",e2:"Рассмотри все факты."},
+    {en:"Notice",tr:"[ но́утис ]",ru:"Замечать",e1:"Did you notice any changes?",e2:"Ты заметил какие-нибудь изменения?"},
+    {en:"Realize",tr:"[ ри́элайз ]",ru:"Осознавать",e1:"I didn't realize it was late.",e2:"Я не осознавал, что уже поздно."},
+    {en:"Recognize",tr:"[ рэ́кэгнайз ]",ru:"Узнавать / Признавать",e1:"I recognized his voice.",e2:"Я узнал его голос."},
+    {en:"Expect",tr:"[ икспэ́кт ]",ru:"Ожидать",e1:"What do you expect from this?",e2:"Чего ты от этого ожидаешь?"},
+    {en:"Avoid",tr:"[ эво́йд ]",ru:"Избегать",e1:"Avoid making silly errors.",e2:"Избегай глупых ошибок."},
+    {en:"Accept",tr:"[ эксэ́пт ]",ru:"Принимать",e1:"Accept the offer today.",e2:"Прими предложение сегодня."},
+    {en:"Refuse",tr:"[ рифью́з ]",ru:"Отказываться",e1:"He refused to answer.",e2:"Он отказался отвечать."},
+    {en:"Allow",tr:"[ эла́у ]",ru:"Разрешать",e1:"Smoking is not allowed here.",e2:"Курение здесь не разрешено."},
+    {en:"Prevent",tr:"[ привэ́нт ]",ru:"Предотвращать",e1:"Prevent future problems.",e2:"Предотврати будущие проблемы."},
+    {en:"Protect",tr:"[ протэ́кт ]",ru:"Защищать",e1:"Protect your personal data.",e2:"Защищай свои личные данные."},
+    {en:"Save",tr:"[ сэйв ]",ru:"Сохранять / Экономить",e1:"Save money for a rainy day.",e2:"Откладывай деньги на чёрный день."},
+    {en:"Spend",tr:"[ спэнд ]",ru:"Тратить / Проводить",e1:"Spend time with your family.",e2:"Проводи время со своей семьёй."},
+    {en:"Earn",tr:"[ ёрн ]",ru:"Зарабатывать",e1:"He earns a good salary.",e2:"Он зарабатывает хорошую зарплату."},
+    {en:"Afford",tr:"[ эфо́рд ]",ru:"Позволить себе",e1:"I can't afford a new car yet.",e2:"Я пока не могу позволить себе новую машину."},
+    {en:"Value",tr:"[ вэ́лью ]",ru:"Ценность",e1:"I value your honest advice.",e2:"Я ценю твой честный совет."},
+    {en:"Worth",tr:"[ вёрс ]",ru:"Стоящий",e1:"This movie is worth watching.",e2:"Этот фильм стоит посмотреть."},
+    {en:"Common",tr:"[ ко́мэн ]",ru:"Общий / Обычный",e1:"It is a very common mistake.",e2:"Это очень распространённая ошибка."},
+    {en:"Rare",tr:"[ рэ́а ]",ru:"Редкий",e1:"This is a rare opportunity.",e2:"Это редкая возможность."},
+    {en:"Similar",tr:"[ си́милэ ]",ru:"Похожий",e1:"Our opinions are very similar.",e2:"Наши мнения очень похожи."},
+    {en:"Different",tr:"[ ди́фрэнт ]",ru:"Разный / Другой",e1:"Try a different approach.",e2:"Попробуй другой подход."},
+    {en:"Important",tr:"[ импо́тэнт ]",ru:"Важный",e1:"Health is the most important.",e2:"Здоровье — самое важное."},
+    {en:"Serious",tr:"[ си́риэс ]",ru:"Серьёзный",e1:"Are you serious about this?",e2:"Ты серьёзно насчёт этого?"},
+    {en:"Simple",tr:"[ си́мпл ]",ru:"Простой",e1:"Keep the design simple.",e2:"Сделай дизайн простым."},
+    {en:"Complex",tr:"[ ко́мплэкс ]",ru:"Сложный / Комплексный",e1:"Life can be complex sometimes.",e2:"Жизнь иногда бывает сложной."},
+    {en:"Modern",tr:"[ мо́дэн ]",ru:"Современный",e1:"We live in a modern world.",e2:"Мы живём в современном мире."},
+    {en:"Ancient",tr:"[ э́йншэнт ]",ru:"Древний",e1:"Explore ancient history.",e2:"Изучай древнюю историю."},
+    {en:"Local",tr:"[ ло́укл ]",ru:"Местный",e1:"Ask a local person for help.",e2:"Попроси помощи у местного жителя."},
+    {en:"Foreign",tr:"[ фо́рин ]",ru:"Иностранный",e1:"Learn a foreign language.",e2:"Учи иностранный язык."},
+    {en:"Public",tr:"[ па́блик ]",ru:"Общественный / Публичный",e1:"Use public transport today.",e2:"Воспользуйся общественным транспортом."},
+    {en:"Private",tr:"[ пра́йвит ]",ru:"Частный / Личный",e1:"This is private property.",e2:"Это частная собственность."},
+    {en:"Safe",tr:"[ сэйф ]",ru:"Безопасный",e1:"This neighborhood is safe.",e2:"Этот район безопасен."},
+    {en:"Dangerous",tr:"[ дэ́йнджэрэс ]",ru:"Опасный",e1:"Driving fast is dangerous.",e2:"Быстрая езда опасна."},
+    {en:"Healthy",tr:"[ хэ́лси ]",ru:"Здоровый",e1:"Eat healthy food every day.",e2:"Ешь здоровую пищу каждый день."},
+    {en:"Strong",tr:"[ стронг ]",ru:"Сильный",e1:"Stay strong and focused.",e2:"Оставайся сильным и сосредоточенным."},
+    {en:"Weak",tr:"[ уи́к ]",ru:"Слабый",e1:"Coffee was too weak today.",e2:"Кофе сегодня был слишком слабым."},
+    {en:"Clear",tr:"[ кли́э ]",ru:"Ясный / Чёткий",e1:"The instructions are clear.",e2:"Инструкции предельно ясны."},
+    {en:"Confused",tr:"[ кэнфью́зд ]",ru:"Сбитый с толку",e1:"I feel a bit confused now.",e2:"Сейчас я немного сбит с толку."},
+    {en:"Excited",tr:"[ икса́йтид ]",ru:"Взволнованный / Радостный",e1:"I am excited about the trip.",e2:"Я в предвкушении поездки."},
+    {en:"Surprised",tr:"[ сэпра́йзд ]",ru:"Удивлённый",e1:"I was surprised by the news.",e2:"Я был удивлён этой новостью."},
+    {en:"Proud",tr:"[ пра́уд ]",ru:"Гордый",e1:"I am proud of my progress.",e2:"Я горжусь своим прогрессом."},
+    {en:"Calm",tr:"[ кам ]",ru:"Спокойный",e1:"Stay calm in any situation.",e2:"Сохраняй спокойствие в любой ситуации."},
+    {en:"Patient",tr:"[ пэ́йшнт ]",ru:"Терпеливый",e1:"Be patient with beginners.",e2:"Будь терпелив с новичками."},
+    {en:"Honest",tr:"[ о́нист ]",ru:"Честный",e1:"To be honest, I agree.",e2:"Честно говоря, я согласен."},
+    {en:"Polite",tr:"[ пэла́йт ]",ru:"Вежливый",e1:"Always be polite to people.",e2:"Всегда будь вежлив с людьми."},
+    {en:"Generous",tr:"[ джэ́нэрэс ]",ru:"Щедрый",e1:"That was very generous of you.",e2:"Это было очень щедро с твоей стороны."},
+    {en:"Curious",tr:"[ кью́риэс ]",ru:"Любопытный",e1:"Children are naturally curious.",e2:"Дети любопытны от природы."},
+    {en:"Journey",tr:"[ джё́ни ]",ru:"Путешествие / Путь",e1:"Life is an amazing journey.",e2:"Жизнь — удивительное путешествие."},
+    {en:"Destination",tr:"[ дэстинэ́йшн ]",ru:"Пункт назначения",e1:"We reached our destination.",e2:"Мы добрались до пункта назначения."},
+    {en:"Flight",tr:"[ флайт ]",ru:"Полёт / Рейс",e1:"Our flight was delayed.",e2:"Наш рейс задержали."},
+    {en:"Luggage",tr:"[ ла́гидж ]",ru:"Багаж",e1:"Don't leave your luggage.",e2:"Не оставляй свой багаж."},
+    {en:"Direction",tr:"[ дирэ́кшн ]",ru:"Направление",e1:"We are going in the right direction.",e2:"Мы идём в правильном направлении."},
+    {en:"Distance",tr:"[ ди́стэнс ]",ru:"Расстояние",e1:"Keep a safe distance.",e2:"Соблюдай безопасную дистанцию."},
+    {en:"Traffic",tr:"[ трэ́фик ]",ru:"Движение / Пробки",e1:"Heavy traffic in the morning.",e2:"Сильные пробки по утрам."},
+    {en:"Accident",tr:"[ э́ксидэнт ]",ru:"Авария / Случайность",e1:"We met completely by accident.",e2:"Мы встретились совершенно случайно."},
+    {en:"Emergency",tr:"[ имё́джэнси ]",ru:"Чрезвычайная ситуация",e1:"Call this number in emergency.",e2:"Звони по этому номеру в экстренном случае."},
+    {en:"Message",tr:"[ мэ́сидж ]",ru:"Сообщение",e1:"Send me a text message.",e2:"Отправь мне текстовое сообщение."},
+    {en:"Conversation",tr:"[ конвэсэ́йшн ]",ru:"Разговор / Беседа",e1:"We had a nice conversation.",e2:"У нас получилась приятная беседа."},
+    {en:"Discussion",tr:"[ диска́шн ]",ru:"Обсуждение",e1:"Join our group discussion.",e2:"Присоединяйся к нашему обсуждению."},
+    {en:"Agreement",tr:"[ эгри́мэнт ]",ru:"Соглашение",e1:"We signed a new agreement.",e2:"Мы подписали новое соглашение."},
+    {en:"Condition",tr:"[ кэнди́шн ]",ru:"Условие / Состояние",e1:"The car is in good condition.",e2:"Машина в хорошем состоянии."},
+    {en:"Situation",tr:"[ ситьюэ́йшн ]",ru:"Ситуация",e1:"Control the situation.",e2:"Контролируй ситуацию."},
+    {en:"Event",tr:"[ ивэ́нт ]",ru:"Событие / Мероприятие",e1:"It was a memorable event.",e2:"Это было запоминающееся событие."},
+    {en:"Culture",tr:"[ ка́лчэ ]",ru:"Культура",e1:"Learn about foreign culture.",e2:"Изучай иностранную культуру."},
+    {en:"Tradition",tr:"[ трэди́шн ]",ru:"Традиция",e1:"It is an old family tradition.",e2:"Это старая семейная традиция."},
+    {en:"Society",tr:"[ сэса́йэти ]",ru:"Общество",e1:"Modern society changes fast.",e2:"Современное общество быстро меняется."},
+    {en:"Future",tr:"[ фью́чэ ]",ru:"Будущее",e1:"Think about your future.",e2:"Думай о своём будущем."}
   ],
+
   hard: [
     {en:"Persistence",tr:"[ пэси́стэнс ]",ru:"Настойчивость",e1:"Persistence leads to success.",e2:"Настойчивость ведёт к успеху."},
     {en:"Fluency",tr:"[ флю́энси ]",ru:"Беглость речи",e1:"Practice builds fluency.",e2:"Практика развивает беглость."},
     {en:"Inevitable",tr:"[ инэ́витэбл ]",ru:"Неизбежный",e1:"Change is inevitable.",e2:"Перемены неизбежны."},
     {en:"Ambition",tr:"[ эмби́шн ]",ru:"Амбиция",e1:"She is full of ambition.",e2:"Она полна амбиций."},
-    {en:"Breakthrough",tr:"[ брэ́йксру ]",ru:"Прорыв",e1:"A major breakthrough.",e2:"Крупный прорыв."}
+    {en:"Breakthrough",tr:"[ брэ́йксру ]",ru:"Прорыв",e1:"A major scientific breakthrough.",e2:"Крупный научный прорыв."},
+    {en:"Consequence",tr:"[ ко́нсиквэнс ]",ru:"Последствие",e1:"Think about the consequences.",e2:"Подумай о последствиях."},
+    {en:"Circumstance",tr:"[ сё́кэмстэнс ]",ru:"Обстоятельство",e1:"Under any circumstances.",e2:"При любых обстоятельствах."},
+    {en:"Sophisticated",tr:"[ софи́стикэйтид ]",ru:"Сложный / Утончённый",e1:"A very sophisticated system.",e2:"Очень сложная система."},
+    {en:"Contradiction",tr:"[ контрэди́кшн ]",ru:"Противоречие",e1:"There is no contradiction here.",e2:"Здесь нет противоречия."},
+    {en:"Procrastinate",tr:"[ прокрэ́стинэйт ]",ru:"Откладывать на потом",e1:"Stop procrastinating now.",e2:"Перестань откладывать дела на потом."},
+    {en:"Resilience",tr:"[ ризи́льенс ]",ru:"Стойкость / Гибкость",e1:"She showed great resilience.",e2:"Она проявила большую стойкость."},
+    {en:"Ambiguous",tr:"[ эмби́гьюэс ]",ru:"Двусмысленный",e1:"His answer was ambiguous.",e2:"Его ответ был двусмысленным."},
+    {en:"Comprehensive",tr:"[ комприхэ́нсив ]",ru:"Всесторонний",e1:"A comprehensive guide.",e2:"Подробное руководство."},
+    {en:"Deteriorate",tr:"[ дити́риорэйт ]",ru:"Ухудшаться",e1:"The weather began to deteriorate.",e2:"Погода начала ухудшаться."},
+    {en:"Exaggerate",tr:"[ игзэ́джэрэйт ]",ru:"Преувеличивать",e1:"Don't exaggerate the problem.",e2:"Не преувеличивай проблему."},
+    {en:"Substantial",tr:"[ сэбстэ́ншл ]",ru:"Существенный",e1:"A substantial amount of money.",e2:"Существенная сумма денег."},
+    {en:"Unprecedented",tr:"[ анпрэ́сидэнтид ]",ru:"Беспрецедентный",e1:"An unprecedented event.",e2:"Беспрецедентное событие."},
+    {en:"Vulnerable",tr:"[ ва́лнэрэбл ]",ru:"Уязвимый",e1:"Feel vulnerable to criticism.",e2:"Чувствовать уязвимость к критике."},
+    {en:"Spontaneous",tr:"[ спонтэ́йниэс ]",ru:"Спонтанный",e1:"It was a spontaneous decision.",e2:"Это было спонтанное решение."},
+    {en:"Notorious",tr:"[ ноуто́риэс ]",ru:"Печально известный",e1:"A notorious criminal.",e2:"Печально известный преступник."},
+    {en:"Elaborate",tr:"[ илэ́бэрэйт ]",ru:"Детализировать / Сложный",e1:"Could you elaborate on that?",e2:"Не могли бы вы пояснить подробнее?"},
+    {en:"Feasible",tr:"[ фи́зэбл ]",ru:"Осуществимый",e1:"This plan is completely feasible.",e2:"Этот план вполне осуществим."},
+    {en:"Meticulous",tr:"[ мити́кьюлэс ]",ru:"Дотошный / Педантичный",e1:"He is meticulous about details.",e2:"Он педантичен в деталях."},
+    {en:"Obsolete",tr:"[ обсэли́т ]",ru:"Устаревший",e1:"This technology is obsolete.",e2:"Эта технология устарела."},
+    {en:"Plausible",tr:"[ пло́зэбл ]",ru:"Правдоподобный",e1:"It sounds like a plausible excuse.",e2:"Звучит как правдоподобное оправдание."},
+    {en:"Scrutinize",tr:"[ скру́тинайз ]",ru:"Тщательно изучать",e1:"Scrutinize every single contract.",e2:"Тщательно изучай каждый контракт."},
+    {en:"Tentative",tr:"[ тэ́нтэтив ]",ru:"Предварительный",e1:"We made a tentative agreement.",e2:"Мы заключили предварительное соглашение."},
+    {en:"Ubiquitous",tr:"[ юби́квитэс ]",ru:"Вездесущий",e1:"Smartphones are ubiquitous now.",e2:"Смартфоны сейчас повсюду."},
+    {en:"Vindicate",tr:"[ ви́ндикэйт ]",ru:"Оправдывать / Подтверждать",e1:"New evidence vindicated him.",e2:"Новые улики оправдали его."},
+    {en:"Whimsical",tr:"[ уи́мзикл ]",ru:"Причудливый / Капризный",e1:"She has a whimsical sense of humor.",e2:"У неё причудливое чувство юмора."},
+    {en:"Alleviate",tr:"[ эли́виэйт ]",ru:"Облегчать / Смягчать",e1:"Medicine helps alleviate pain.",e2:"Лекарство помогает облегчить боль."},
+    {en:"Benevolent",tr:"[ бинэ́вэлэнт ]",ru:"Доброжелательный",e1:"A benevolent leader helps others.",e2:"Доброжелательный лидер помогает другим."},
+    {en:"Candid",tr:"[ кэ́ндид ]",ru:"Искренний / Откровенный",e1:"Let's have a candid discussion.",e2:"Давай поговорим откровенно."},
+    {en:"Diligent",tr:"[ ди́лиджэнт ]",ru:"Прилежный / Усердный",e1:"She is a very diligent worker.",e2:"Она очень усердный работник."},
+    {en:"Eloquent",tr:"[ э́локвэнт ]",ru:"Красноречивый",e1:"He gave an eloquent speech.",e2:"Он произнёс красноречивую речь."},
+    {en:"Frivolous",tr:"[ фри́вэлэс ]",ru:"Легкомысленный",e1:"Stop wasting money on frivolous things.",e2:"Перестань тратить деньги на ерунду."},
+    {en:"Gregarious",tr:"[ григэ́риэс ]",ru:"Общительный",e1:"He is outgoing and gregarious.",e2:"Он открытый и общительный."},
+    {en:"Hypothetical",tr:"[ хайпосэ́тикл ]",ru:"Гипотетический",e1:"Imagine a hypothetical situation.",e2:"Представь гипотетическую ситуацию."},
+    {en:"Impeccable",tr:"[ импэ́кэбл ]",ru:"Безупречный",e1:"Her English is impeccable.",e2:"Её английский безупречен."},
+    {en:"Juxtapose",tr:"[ джакстэпо́уз ]",ru:"Сопоставлять",e1:"Juxtapose the two paintings.",e2:"Сопоставь эти две картины."},
+    {en:"Lucrative",tr:"[ лю́крэтив ]",ru:"Прибыльный / Выгодный",e1:"They signed a lucrative deal.",e2:"Они подписали выгодную сделку."},
+    {en:"Magnanimous",tr:"[ мэгнэ́нимэс ]",ru:"Великодушный",e1:"A magnanimous gesture of peace.",e2:"Великодушный жест мира."},
+    {en:"Nostalgia",tr:"[ ностэ́лджэ ]",ru:"Ностальгия",e1:"A wave of nostalgia hit him.",e2:"На него нахлынула волна ностальгии."},
+    {en:"Ominous",tr:"[ о́минэс ]",ru:"Зловещий",e1:"Dark clouds looked ominous.",e2:"Тёмные тучи выглядели зловеще."},
+    {en:"Pragmatic",tr:"[ прэгмэ́тик ]",ru:"Прагматичный",e1:"We need a pragmatic approach.",e2:"Нам нужен прагматичный подход."},
+    {en:"Quintessential",tr:"[ квинтисэ́ншл ]",ru:"Эталонный / Типичный",e1:"He is the quintessential gentleman.",e2:"Он эталонный джентльмен."},
+    {en:"Reciprocal",tr:"[ риси́прэкл ]",ru:"Взаимный",e1:"Respect should be reciprocal.",e2:"Уважение должно быть взаимным."},
+    {en:"Serendipity",tr:"[ сэрэнди́пити ]",ru:"Счастливая случайность",e1:"Meeting you was pure serendipity.",e2:"Встреча с тобой была чистой удачей."},
+    {en:"Tranquil",tr:"[ трэ́нквил ]",ru:"Спокойный / Безмятежный",e1:"A tranquil morning by the lake.",e2:"Безмятежное утро у озера."},
+    {en:"Unanimous",tr:"[ юнэ́нимэс ]",ru:"Единогласный",e1:"The jury reached a unanimous verdict.",e2:"Присяжные вынесли единогласный вердикт."},
+    {en:"Versatile",tr:"[ вё́сэтайл ]",ru:"Разносторонний / Универсальный",e1:"A versatile tool for any task.",e2:"Универсальный инструмент для любой задачи."},
+    {en:"Wary",tr:"[ уэ́ри ]",ru:"Осторожный / Настороженный",e1:"Be wary of strangers online.",e2:"Остерегайся незнакомцев в сети."},
+    {en:"Zealous",tr:"[ зэ́лэс ]",ru:"Рьяный / Усердный",e1:"A zealous supporter of the team.",e2:"Рьяный болельщик команды."},
+    {en:"Acumen",tr:"[ э́кьюмэн ]",ru:"Проницательность / Чутьё",e1:"Strong business acumen.",e2:"Сильное деловое чутьё."},
+    {en:"Bolster",tr:"[ бо́улстэ ]",ru:"Укреплять / Поддерживать",e1:"Bolster your confidence daily.",e2:"Укрепляй свою уверенность ежедневно."},
+    {en:"Coherent",tr:"[ коухи́рэнт ]",ru:"Связный / Логичный",e1:"Present a coherent argument.",e2:"Представь логичный аргумент."},
+    {en:"Deference",tr:"[ дэ́фэрэнс ]",ru:"Почтение / Уважение",e1:"Treat elders with deference.",e2:"Относись к старшим с почтением."},
+    {en:"Ephemeral",tr:"[ ифэ́мэрэл ]",ru:"Мимолётный / Недолговечный",e1:"Fame can be ephemeral.",e2:"Слава может быть мимолётной."},
+    {en:"Fortuitous",tr:"[ фортью́итэс ]",ru:"Случайный / Удачный",e1:"A fortuitous turn of events.",e2:"Удачный поворот событий."},
+    {en:"Gratuitous",tr:"[ грэтью́итэс ]",ru:"Беспричинный / Безвозмездный",e1:"Avoid gratuitous violence in films.",e2:"Избегай беспричинного насилия в фильмах."},
+    {en:"Harbinger",tr:"[ ха́рбинджэ ]",ru:"Предвестник",e1:"Swallows are harbingers of spring.",e2:"Ласточки — предвестники весны."},
+    {en:"Idiosyncrasy",tr:"[ идиоси́нкрэси ]",ru:"Особенность / Причуда",e1:"Every person has idiosyncrasies.",e2:"У каждого человека есть свои причуды."},
+    {en:"Judicious",tr:"[ джуди́шэс ]",ru:"Рассудительный / Благоразумный",e1:"Make a judicious use of time.",e2:"Разумно распоряжайся временем."},
+    {en:"Kinetic",tr:"[ кинэ́тик ]",ru:"Кинетический / Подвижный",e1:"Kinetic energy of motion.",e2:"Кинетическая энергия движения."},
+    {en:"Lethargic",tr:"[ лиса́рджик ]",ru:"Вялый / Сонливый",e1:"I feel lethargic after lunch.",e2:"Я чувствую вялость после обеда."},
+    {en:"Mitigate",tr:"[ ми́тигэйт ]",ru:"Смягчать / Уменьшать",e1:"Steps to mitigate financial risks.",e2:"Шаги по снижению финансовых рисков."},
+    {en:"Nuance",tr:"[ нью́анс ]",ru:"Нюанс / Оттенок",e1:"Understand every subtle nuance.",e2:"Понимать каждый тонкий нюанс."},
+    {en:"Ostracize",tr:"[ о́стрэсайз ]",ru:"Подвергать остракизму / Изгонять",e1:"Don't ostracize new members.",e2:"Не отталкивайте новых участников."},
+    {en:"Paradigm",tr:"[ пэ́рэдайм ]",ru:"Парадигма / Модель",e1:"A major shift in paradigm.",e2:"Крупный сдвиг парадигмы."},
+    {en:"Quagmire",tr:"[ квэ́гмайэ ]",ru:"Трясина / Затруднительное положение",e1:"Stuck in a legal quagmire.",e2:"Застрять в юридической трясине."},
+    {en:"Ramification",tr:"[ рэмификэ́йшн ]",ru:"Последствие / Ответвление",e1:"Consider all ramifications first.",e2:"Сначала обдумай все последствия."},
+    {en:"Sycophant",tr:"[ си́кэфэнт ]",ru:"Подхалим / Льстец",e1:"Surrounded by greedy sycophants.",e2:"В окружении жадных льстецов."},
+    {en:"Tangible",tr:"[ тэ́нджэбл ]",ru:"Осязаемый / Реальный",e1:"We need tangible results now.",e2:"Нам нужны реальные результаты сейчас."},
+    {en:"Unilateral",tr:"[ юнилэ́тэрэл ]",ru:"Односторонний",e1:"A unilateral decision was made.",e2:"Было принято одностороннее решение."},
+    {en:"Vacillate",tr:"[ вэ́силэйт ]",ru:"Колебаться / Сомневаться",e1:"Don't vacillate between choices.",e2:"Не колеблись между вариантами."},
+    {en:"Wane",tr:"[ уэ́йн ]",ru:"Убывать / Идти на спад",e1:"His interest began to wane.",e2:"Его интерес начал угасать."},
+    {en:"Zenith",tr:"[ зэ́нис ]",ru:"Зенит / Пик",e1:"At the zenith of his career.",e2:"На пике своей карьеры."},
+    {en:"Aberration",tr:"[ эбэрэ́йшн ]",ru:"Отклонение / Аномалия",e1:"This cold weather is an aberration.",e2:"Эта холодная погода — аномалия."},
+    {en:"Capricious",tr:"[ кэпри́шэс ]",ru:"Капризный / Непостоянный",e1:"Capricious spring weather.",e2:"Переменчивая весенняя погода."},
+    {en:"Dichotomy",tr:"[ дайко́тэми ]",ru:"Дихотомия / Противопоставление",e1:"The dichotomy between work and rest.",e2:"Противопоставление работы и отдыха."},
+    {en:"Enigma",tr:"[ ини́гмэ ]",ru:"Загадка / Тайна",e1:"His past remains an enigma.",e2:"Его прошлое остаётся загадкой."},
+    {en:"Facetious",tr:"[ фэси́шэс ]",ru:"Шутливый / Несерьёзный",e1:"He made a facetious remark.",e2:"Он отпустил шутливое замечание."},
+    {en:"Galvanize",tr:"[ гэ́лвэнайз ]",ru:"Вдохновлять / Побуждать к действию",e1:"The speech galvanized the crowd.",e2:"Речь вдохновила толпу."},
+    {en:"Hegemony",tr:"[ хигэ́мэни ]",ru:"Гегемония / Господство",e1:"Economic hegemony in the region.",e2:"Экономическое господство в регионе."},
+    {en:"Incorrigible",tr:"[ инко́риджэбл ]",ru:"Неисправимый",e1:"He is an incorrigible optimist.",e2:"Он неисправимый оптимист."},
+    {en:"Juxtaposition",tr:"[ джакстэпэзи́шн ]",ru:"Сопоставление / Контраст",e1:"An interesting juxtaposition of styles.",e2:"Интересное сопоставление стилей."},
+    {en:"Labyrinth",tr:"[ лэ́биринс ]",ru:"Лабиринт",e1:"Lost in a labyrinth of streets.",e2:"Заблудиться в лабиринте улиц."},
+    {en:"Machiavellian",tr:"[ мэкиэвэ́лиэн ]",ru:"Коварный / Хитроумный",e1:"A clever Machiavellian strategy.",e2:"Хитроумная стратегия."},
+    {en:"Nefarious",tr:"[ нифэ́риэс ]",ru:"Злодейский / Бесчестный",e1:"Stop their nefarious activities.",e2:"Остановить их бесчестную деятельность."},
+    {en:"Omnipotent",tr:"[ омни́пэтэнт ]",ru:"Всемогущий",e1:"No leader is truly omnipotent.",e2:"Ни один лидер не всемогущ."},
+    {en:"Panacea",tr:"[ пэнэси́э ]",ru:"Панацея / Лекарство от всего",e1:"Money is not a panacea.",e2:"Деньги — это не панацея."},
+    {en:"Quixotic",tr:"[ квиксо́тик ]",ru:"Донкихотский / Идеалистичный",e1:"A noble yet quixotic quest.",e2:"Благородный, но идеалистичный поиск."},
+    {en:"Recalcitrant",tr:"[ рикэ́лситрэнт ]",ru:"Непокорный / Упрямый",e1:"Dealing with a recalcitrant client.",e2:"Работа с упрямым клиентом."},
+    {en:"Sagacious",tr:"[ сэгэ́йшэс ]",ru:"Прозорливый / Мудрый",e1:"A sagacious business mentor.",e2:"Мудрый бизнес-наставник."},
+    {en:"Taciturn",tr:"[ тэ́ситён ]",ru:"Молчаливый / Неразговорчивый",e1:"He is naturally taciturn.",e2:"Он молчалив от природы."},
+    {en:"Unassailable",tr:"[ анэсэ́йлэбл ]",ru:"Неоспоримый / Неприступный",e1:"An unassailable logical position.",e2:"Неоспоримая логическая позиция."},
+    {en:"Venerable",tr:"[ вэ́нэрэбл ]",ru:"Почтенный / Уважаемый",e1:"A venerable university professor.",e2:"Почтенный профессор университета."},
+    {en:"Winsome",tr:"[ уи́нсэм ]",ru:"Привлекательный / Обаятельный",e1:"She has a winsome smile.",e2:"У неё обаятельная улыбка."},
+    {en:"Xenophile",tr:"[ зэ́нэфайл ]",ru:"Любитель всего иностранного",e1:"A true xenophile loves traveling.",e2:"Настоящий ксенофил любит путешествовать."},
+    {en:"Yearn",tr:"[ ёрн ]",ru:"Тосковать / Сильно желать",e1:"People yearn for real freedom.",e2:"Люди жаждут настоящей свободы."},
+    {en:"Zealot",tr:"[ зэ́лэт ]",ru:"Фанатик / Ревнитель",e1:"Avoid arguing with a zealot.",e2:"Избегай споров с фанатиком."},
+    {en:"Alacrity",tr:"[ элэ́крити ]",ru:"Готовность / Живость",e1:"She accepted with alacrity.",e2:"Она согласилась с живой готовностью."},
+    {en:"Belligerent",tr:"[ бэли́джэрэнт ]",ru:"Воинственный / Агрессивный",e1:"Lower your belligerent tone.",e2:"Сбавь свой воинственный тон."},
+    {en:"Cacophony",tr:"[ кэко́фэни ]",ru:"Какофония / Резкий шум",e1:"A cacophony of car horns.",e2:"Какофония автомобильных гудков."},
+    {en:"Debilitate",tr:"[ диби́литэйт ]",ru:"Ослаблять / Изнурять",e1:"Stress can debilitate your health.",e2:"Стресс может подорвать здоровье."},
+    {en:"Ebullient",tr:"[ иба́льент ]",ru:"Бурлящий / Восторженный",e1:"In an ebullient mood today.",e2:"Сегодня в восторженном настроении."},
+    {en:"Fastidious",tr:"[ фэсти́диэс ]",ru:"Привередливый / Разборчивый",e1:"Fastidious about cleanliness.",e2:"Привередливый в вопросах чистоты."},
+    {en:"Garrulous",tr:"[ гэ́рулэс ]",ru:"Болтливый / Словоохотливый",e1:"A garrulous taxi driver.",e2:"Болтливый водитель такси."},
+    {en:"Hackneyed",tr:"[ хэ́книд ]",ru:"Избитый / Банальный",e1:"Avoid using hackneyed phrases.",e2:"Избегай избитых фраз."},
+    {en:"Iconoclast",tr:"[ айко́нэклэст ]",ru:"Бунтарь / Разрушитель традиций",e1:"An iconoclast in modern art.",e2:"Бунтарь в современном искусстве."},
+    {en:"Jocular",tr:"[ джо́кьюлэ ]",ru:"Шутливый / Весёлый",e1:"He spoke in a jocular manner.",e2:"Он говорил в шутливой манере."},
+    {en:"Keen",tr:"[ кин ]",ru:"Проницательный / Увлечённый",e1:"She has a keen eye for detail.",e2:"У неё острый глаз на детали."},
+    {en:"Luminous",tr:"[ лю́минэс ]",ru:"Светящийся / Яркий",e1:"A luminous full moon tonight.",e2:"Яркая полная луна сегодня ночью."},
+    {en:"Mendacious",tr:"[ мэндэ́йшэс ]",ru:"Лживый / Неправдивый",e1:"Expose mendacious advertisements.",e2:"Разоблачать лживую рекламу."},
+    {en:"Nonchalant",tr:"[ но́ншэлэнт ]",ru:"Беспечный / Непринуждённый",e1:"He gave a nonchalant shrug.",e2:"Он непринуждённо пожал плечами."},
+    {en:"Obsequious",tr:"[ эбси́квиэс ]",ru:"Подобострастный / Угодливый",e1:"An obsequious hotel waiter.",e2:"Угодливый официант в отеле."},
+    {en:"Perspicacious",tr:"[ пёспикэ́йшэс ]",ru:"Проницательный",e1:"A perspicacious financial analyst.",e2:"Проницательный финансовый аналитик."},
+    {en:"Querulous",tr:"[ квэ́рулэс ]",ru:"Ворчливый / Жалующийся",e1:"A querulous old neighbor.",e2:"Ворчливый старый сосед."},
+    {en:"Reticent",tr:"[ рэ́тисэнт ]",ru:"Сдержанный / Молчаливый",e1:"Reticent about personal plans.",e2:"Сдержанный насчёт личных планов."},
+    {en:"Sanguine",tr:"[ сэ́нгвин ]",ru:"Оптимистичный / Жизнерадостный",e1:"Sanguine about future prospects.",e2:"Оптимистичный насчёт перспектив."}
   ]
 };
 
@@ -128,20 +531,72 @@ const sents = [
   {ru:"Я хочу выучить английский",en:["I","want","to","learn","English"]},
   {ru:"Это очень хорошая идея",en:["It","is","a","very","good","idea"]},
   {ru:"У меня есть свободное время",en:["I","have","some","free","time"]},
-  {ru:"Ты говоришь по-английски?",en:["Do","you","speak","English?"]}
+  {ru:"Ты говоришь по-английски?",en:["Do","you","speak","English?"]},
+  {ru:"Сколько это стоит?",en:["How","much","does","it","cost?"]},
+  {ru:"Я не понимаю этот вопрос",en:["I","do","not","understand","this","question"]},
+  {ru:"Где находится ближайший магазин?",en:["Where","is","the","nearest","shop?"]},
+  {ru:"Мне нужно немного подумать",en:["I","need","some","time","to","think"]},
+  {ru:"Она работает в большой компании",en:["She","works","in","a","big","company"]},
+  {ru:"Мы встретимся завтра утром",en:["We","will","meet","tomorrow","morning"]},
+  {ru:"Никогда не поздно начать",en:["It","is","never","too","late","to","start"]},
+  {ru:"Спасибо за вашу помощь",en:["Thank","you","very","much","for","your","help"]},
+  {ru:"Какая сегодня погода?",en:["What","is","the","weather","like","today?"]},
+  {ru:"Я люблю путешествовать по миру",en:["I","love","to","travel","around","the","world"]},
+  {ru:"Могу я оплатить банковской картой?",en:["Can","I","pay","by","credit","card?"]},
+  {ru:"Во сколько отправляется поезд?",en:["What","time","does","the","train","leave?"]},
+  {ru:"Пожалуйста, говорите немного медленнее",en:["Please","speak","a","little","more","slowly"]},
+  {ru:"Я забронировал номер в отеле",en:["I","booked","a","room","in","the","hotel"]},
+  {ru:"Как мне добраться до аэропорта?",en:["How","can","I","get","to","the","airport?"]},
+  {ru:"У меня нет никаких вопросов",en:["I","do","not","have","any","questions"]},
+  {ru:"Эта книга действительно очень интересная",en:["This","book","is","really","very","interesting"]},
+  {ru:"Он всегда приходит на работу вовремя",en:["He","always","comes","to","work","on","time"]},
+  {ru:"Мы должны принять правильное решение",en:["We","must","make","the","right","decision"]},
+  {ru:"Практика помогает улучшить произношение",en:["Practice","helps","to","improve","your","pronunciation"]},
+  {ru:"Я позвоню тебе сегодня вечером",en:["I","will","call","you","this","evening"]},
+  {ru:"Где я могу купить билет?",en:["Where","can","I","buy","a","ticket?"]},
+  {ru:"Сегодня у меня много дел",en:["I","have","a","lot","to","do","today"]},
+  {ru:"Ты уже закончил свою работу?",en:["Have","you","finished","your","work","yet?"]},
+  {ru:"Я полностью согласен с тобой",en:["I","completely","agree","with","you"]},
+  {ru:"Это был отличный опыт для меня",en:["It","was","a","great","experience","for","me"]},
+  {ru:"Не забудь закрыть входную дверь",en:["Do","not","forget","to","close","the","door"]},
+  {ru:"Мне нравится пить кофе по утрам",en:["I","like","to","drink","coffee","in","the","morning"]},
+  {ru:"Она свободно говорит на двух языках",en:["She","speaks","two","languages","fluently"]},
+  {ru:"Мы искали ключи весь день",en:["We","looked","for","the","keys","all","day"]},
+  {ru:"Постарайся не опаздывать на встречу",en:["Try","not","to","be","late","for","the","meeting"]},
+  {ru:"Я хочу заказать чашку горячего чая",en:["I","want","to","order","a","cup","of","tea"]},
+  {ru:"Сколько времени займёт эта дорога?",en:["How","long","will","this","trip","take?"]},
+  {ru:"Он дал мне очень полезный совет",en:["He","gave","me","very","useful","advice"]},
+  {ru:"Я рад видеть тебя снова",en:["I","am","glad","to","see","you","again"]},
+  {ru:"Успех требует терпения и усилий",en:["Success","requires","patience","and","effort"]},
+  {ru:"Какой твой любимый иностранный язык?",en:["What","is","your","favorite","foreign","language?"]},
+  {ru:"Мы обсудим этот план позже",en:["We","will","discuss","this","plan","later"]},
+  {ru:"Пожалуйста, повторите это ещё раз",en:["Please","repeat","that","one","more","time"]},
+  {ru:"Я чувствую себя намного лучше сейчас",en:["I","feel","much","better","right","now"]},
+  {ru:"Эта задача оказалась совсем несложной",en:["This","task","turned","out","to","be","easy"]},
+  {ru:"Уверенность приходит с каждым новым шагом",en:["Confidence","comes","with","every","new","step"]},
+  {ru:"Мы готовы начать новый урок",en:["We","are","ready","to","start","a","new","lesson"]},
+  {ru:"Не бойся совершать ошибки при обучении",en:["Do","not","be","afraid","to","make","mistakes"]},
+  {ru:"Я стараюсь учить новые слова ежедневно",en:["I","try","to","learn","new","words","daily"]},
+  {ru:"Удачи в изучении английского языка!",en:["Good","luck","in","learning","the","English","language!"]}
 ];
 
+const todayKey = 'dxp_' + new Date().toDateString();
 let xp = Number(localStorage.getItem('xp') || 0);
+let dxp = Number(localStorage.getItem(todayKey) || 0);
 let st = Number(localStorage.getItem('st') || 0);
-let lvl = 'easy', ci = 0, qi = 0, bi = 0, sel = new Array();
+let lvl = 'easy', ci = 0, qi = 0, li = 0, bi = 0, sel = new Array();
 
 function addStat(pts, reset) {
   if (reset) st = 0;
-  else if (pts > 0) { xp += pts; st++; }
+  else if (pts > 0) { xp += pts; dxp += pts; st++; }
   localStorage.setItem('xp', xp);
+  localStorage.setItem(todayKey, dxp);
   localStorage.setItem('st', st);
   document.getElementById('xp').innerText = xp;
   document.getElementById('streak').innerText = st;
+  const pct = Math.min(100, Math.round((dxp / 100) * 100));
+  document.getElementById('p-fill').style.width = pct + '%';
+  document.getElementById('p-label').innerText = `${dxp} / 100 XP`;
 }
 addStat(0, false);
 
@@ -149,7 +604,7 @@ function say(txt) {
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(txt);
-    u.lang = 'en-US'; u.rate = 0.88;
+    u.lang = 'en-US'; u.rate = 0.85;
     window.speechSynthesis.speak(u);
   }
 }
@@ -160,17 +615,20 @@ document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
   const t = b.dataset.t;
   document.getElementById('s-' + t).classList.add('active');
   if (t === 'quiz') initQuiz();
+  if (t === 'listen') initListen();
   if (t === 'build') initBuild();
 });
 
 document.getElementById('lvl').onchange = e => {
-  lvl = e.target.value; ci = 0; qi = 0;
-  renderCard(); initQuiz();
+  lvl = e.target.value; ci = 0; qi = 0; li = 0;
+  renderCard(); initQuiz(); initListen();
 };
 
 function renderCard() {
-  const list = db.lvl ? db.lvl : db[lvl];
-  const item = list.at(ci % list.length);
+  const list = db[lvl];
+  const idx = ci % list.length;
+  const item = list.at(idx);
+  document.getElementById('c-cnt').innerText = `Слово ${idx + 1} из ${list.length}`;
   document.getElementById('cw').innerText = item.en;
   document.getElementById('ct').innerText = item.tr;
   document.getElementById('cr').innerText = item.ru;
@@ -205,11 +663,7 @@ document.getElementById('bm').onclick = () => {
   rec.onend = () => { mb.innerText = '🎤 Тест'; };
 };
 
-function initQuiz() {
-  const list = db[lvl], cur = list.at(qi % list.length);
-  document.getElementById('qw').innerText = cur.en;
-  document.getElementById('qt').innerText = cur.tr;
-  document.getElementById('nq').style.display = 'none';
+function makeOptions(cur, boxId, nextId, onWin) {
   let opts = [cur.ru];
   const all = db.easy.concat(db.med, db.hard);
   while (opts.length < 4) {
@@ -217,20 +671,38 @@ function initQuiz() {
     if (!opts.includes(r)) opts.push(r);
   }
   opts.sort(() => Math.random() - 0.5);
-  const box = document.getElementById('qo'); box.innerHTML = '';
+  const box = document.getElementById(boxId); box.innerHTML = '';
   let done = false;
   opts.forEach(o => {
     const b = document.createElement('button'); b.className = 'opt'; b.innerText = o;
     b.onclick = () => {
       if (done) return; done = true;
-      if (o === cur.ru) { b.classList.add('ok'); say(cur.en); addStat(10, false); }
+      if (o === cur.ru) { b.classList.add('ok'); addStat(10, false); if (onWin) onWin(); }
       else { b.classList.add('no'); addStat(0, true); }
-      document.getElementById('nq').style.display = 'block';
+      document.getElementById(nextId).style.display = 'block';
     };
     box.appendChild(b);
   });
 }
+
+function initQuiz() {
+  const list = db[lvl], cur = list.at(qi % list.length);
+  document.getElementById('qw').innerText = cur.en;
+  document.getElementById('qt').innerText = cur.tr;
+  document.getElementById('nq').style.display = 'none';
+  makeOptions(cur, 'qo', 'nq', () => say(cur.en));
+}
 document.getElementById('nq').onclick = () => { qi++; initQuiz(); };
+
+function initListen() {
+  const list = db[lvl], cur = list.at(li % list.length);
+  document.getElementById('l-reveal').innerText = '???';
+  document.getElementById('nl').style.display = 'none';
+  document.getElementById('l-play').onclick = () => say(cur.en);
+  say(cur.en);
+  makeOptions(cur, 'lo', 'nl', () => { document.getElementById('l-reveal').innerText = cur.en + ' ' + cur.tr; });
+}
+document.getElementById('nl').onclick = () => { li++; initListen(); };
 
 function initBuild() {
   const item = sents.at(bi % sents.length);
