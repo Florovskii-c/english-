@@ -605,7 +605,24 @@ if (lastDay !== todayStr) {
 }
 const dailyGoal = 50 + (activeDays - 1) * 15;
 
-let lvl = 'easy', ci = 0, qi = 0, li = 0, bi = 0, sel = new Array();
+function shuffleArr(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+shuffleArr(db.easy);
+shuffleArr(db.med);
+shuffleArr(db.hard);
+shuffleArr(sents);
+
+let lvl = localStorage.getItem('eng_lvl') || 'easy';
+document.getElementById('lvl').value = lvl;
+let ci = Number(localStorage.getItem('idx_c_' + lvl) || 0);
+let qi = Number(localStorage.getItem('idx_q_' + lvl) || 0);
+let li = Number(localStorage.getItem('idx_l_' + lvl) || 0);
+let bi = Number(localStorage.getItem('idx_b') || 0);
+let sel = new Array();
 
 function addStat(pts, reset) {
   if (reset) st = 0;
@@ -641,7 +658,11 @@ document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
 });
 
 document.getElementById('lvl').onchange = e => {
-  lvl = e.target.value; ci = 0; qi = 0; li = 0;
+  lvl = e.target.value;
+  localStorage.setItem('eng_lvl', lvl);
+  ci = Number(localStorage.getItem('idx_c_' + lvl) || 0);
+  qi = Number(localStorage.getItem('idx_q_' + lvl) || 0);
+  li = Number(localStorage.getItem('idx_l_' + lvl) || 0);
   renderCard(); initQuiz(); initListen();
 };
 
@@ -663,7 +684,7 @@ document.getElementById('tap').onclick = () => {
   const r = document.getElementById('cr');
   r.style.display = r.style.display === 'block' ? 'none' : 'block';
 };
-document.getElementById('nc').onclick = () => { ci++; addStat(1, false); renderCard(); };
+document.getElementById('nc').onclick = () => { ci++; localStorage.setItem('idx_c_' + lvl, ci); addStat(1, false); renderCard(); };
 document.getElementById('bw').onclick = () => say(db[lvl].at(ci % db[lvl].length).en);
 document.getElementById('be').onclick = () => say(db[lvl].at(ci % db[lvl].length).e1);
 
@@ -713,7 +734,7 @@ function initQuiz() {
   document.getElementById('nq').style.display = 'none';
   makeOptions(cur, 'qo', 'nq', () => say(cur.en));
 }
-document.getElementById('nq').onclick = () => { qi++; initQuiz(); };
+document.getElementById('nq').onclick = () => { qi++; localStorage.setItem('idx_q_' + lvl, qi); initQuiz(); };
 
 function initListen() {
   const list = db[lvl], cur = list.at(li % list.length);
@@ -723,7 +744,7 @@ function initListen() {
   say(cur.en);
   makeOptions(cur, 'lo', 'nl', () => { document.getElementById('l-reveal').innerText = cur.en + ' ' + cur.tr; });
 }
-document.getElementById('nl').onclick = () => { li++; initListen(); };
+document.getElementById('nl').onclick = () => { li++; localStorage.setItem('idx_l_' + lvl, li); initListen(); };
 
 function initBuild() {
   const item = sents.at(bi % sents.length);
@@ -766,7 +787,7 @@ document.getElementById('cb').onclick = () => {
     addStat(0, true);
   }
 };
-document.getElementById('nb').onclick = () => { bi++; initBuild(); };
+document.getElementById('nb').onclick = () => { bi++; localStorage.setItem('idx_b', bi); initBuild(); };
 
 document.getElementById('buy').onclick = () => { tg.sendData('open_payment'); tg.close(); };
 renderCard();
