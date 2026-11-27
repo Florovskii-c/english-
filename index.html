@@ -795,8 +795,13 @@ const SB_URL = "https://eawhdxjvftyfwzyrsphr.supabase.co/rest/v1/";
 const SB_KEY = "sb_publishable_8akGyYFPQR-PLKAPUh_4bw_pCnIZtnV";
 
 const tgUser = tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-const myId = tgUser ? tgUser.id : 0;
-const myName = tgUser ? (tgUser.first_name + (tgUser.last_name ? ' ' + tgUser.last_name : '')) : 'Гость';
+let savedUid = Number(localStorage.getItem('my_uid') || 0);
+if (!savedUid) {
+  savedUid = (tgUser && tgUser.id) || Math.floor(100000 + Math.random() * 900000);
+  localStorage.setItem('my_uid', savedUid);
+}
+const myId = (tgUser && tgUser.id) || savedUid;
+const myName = tgUser ? (tgUser.first_name + (tgUser.last_name ? ' ' + tgUser.last_name : '')) : 'Игрок #' + String(myId).slice(-4);
 
 async function syncScore() {
   if (!myId || SB_URL.includes("СЮДА")) return;
