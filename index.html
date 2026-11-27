@@ -2,109 +2,354 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>English Easy</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>English Pro</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --green: #10b981;
+            --red: #ef4444;
+            --gold: #f59e0b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: var(--tg-theme-bg-color, #18222d);
-            color: var(--tg-theme-text-color, #ffffff);
+            background-color: var(--bg);
+            color: var(--text);
             margin: 0;
-            padding: 20px;
+            padding: 14px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            text-align: center;
+            min-height: 100vh;
         }
-        .card {
-            background: var(--tg-theme-secondary-bg-color, #22303f);
-            border-radius: 16px;
-            padding: 25px 20px;
+        /* Верхняя панель статистики */
+        .top-bar {
             width: 100%;
-            max-width: 340px;
-            margin: 15px 0;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            max-width: 380px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 10px 14px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255,255,255,0.06);
         }
-        .word { font-size: 32px; font-weight: bold; margin-bottom: 6px; }
-        .transcription { font-size: 16px; color: #5ac8fa; margin-bottom: 12px; font-family: monospace; }
-        .translation { font-size: 20px; color: #8e9ba8; display: none; margin-top: 10px; }
-        .audio-controls {
+        .badge {
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .level-select {
+            background: #0f172a;
+            color: var(--text);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            padding: 5px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            outline: none;
+        }
+        /* Вкладки режимов */
+        .tabs {
+            display: flex;
+            width: 100%;
+            max-width: 380px;
+            background: var(--card-bg);
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            gap: 4px;
+        }
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            color: var(--muted);
+            border: none;
+            padding: 9px 4px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .tab-btn.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+        }
+        /* Контейнер экранов */
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 380px;
+            flex-direction: column;
+            align-items: center;
+        }
+        .screen.active { display: flex; }
+
+        /* 3D Карточка */
+        .card {
+            background: linear-gradient(145deg, #1e293b, #162032);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 24px 18px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .word { font-size: 30px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 4px; }
+        .trans { font-size: 15px; color: #38bdf8; margin-bottom: 12px; }
+        .translation {
+            font-size: 22px;
+            color: var(--green);
+            font-weight: 700;
+            margin: 10px 0;
+            padding: 8px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 10px;
+            display: none;
+        }
+        .example-box {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.07);
+            font-size: 13px;
+            color: var(--muted);
+        line-height: 1.4;
+        }
+        .example-en { color: #e2e8f0; font-style: italic; margin-bottom: 3px; }
+        .controls-row {
             display: flex;
             gap: 10px;
-            justify-content: center;
-            margin-top: 15px;
+            width: 100%;
+            margin-top: 16px;
         }
-        .icon-btn {
-            background: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            border: none;
-            border-radius: 10px;
-            padding: 10px 16px;
-            font-size: 15px;
+        .action-btn {
+            flex: 1;
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 600;
             cursor: pointer;
             display: flex;
             align-items: center;
+            justify-content: center;
             gap: 6px;
         }
-        .icon-btn:active { background: rgba(255, 255, 255, 0.2); }
-        .speech-result {
-            margin-top: 12px;
-            font-size: 14px;
-            min-height: 20px;
-            font-weight: 500;
+        .speech-status {
+            margin-top: 10px;
+            font-size: 13px;
+            min-height: 18px;
+            font-weight: 600;
         }
-        .btn {
-            background: var(--tg-theme-button-color, #2ea6ff);
-            color: var(--tg-theme-button-text-color, #ffffff);
-            border: none;
-            border-radius: 12px;
-            padding: 14px 24px;
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            margin-top: 16px;
+        }
+        .quiz-opt {
+            background: var(--card-bg);
+            color: var(--text);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            padding: 14px;
             font-size: 16px;
             font-weight: 600;
-            width: 100%;
-            max-width: 340px;
             cursor: pointer;
-            margin-top: 10px;
+            text-align: left;
         }
-        .timer {
-            background: rgba(46, 166, 255, 0.15);
-            color: #2ea6ff;
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 14px;
+        .quiz-opt.correct { background: rgba(16, 185, 129, 0.25); border-color: var(--green); }
+        .quiz-opt.wrong { background: rgba(239, 68, 68, 0.25); border-color: var(--red); }
+        .answer-area {
+            min-height: 54px;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px dashed rgba(255,255,255,0.2);
+            border-radius: 14px;
+            padding: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 14px 0;
+        }
+        .words-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        .chip {
+            background: #334155;
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 15px;
             font-weight: 600;
+            cursor: pointer;
+        }
+        .chip.used { opacity: 0.25; pointer-events: none; }
+        .main-btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 700;
+            width: 100%;
+            margin-top: 14px;
+            cursor: pointer;
+        }
+        .sub-btn {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            padding: 13px;
+            font-size: 14px;
+            font-weight: 700;
+            width: 100%;
+            max-width: 380px;
+            margin-top: auto;
+            cursor: pointer;
         }
     </style>
 </head>
 <body>
-
-    <div class="timer" id="status">Пробный период: 3 часа бесплатно</div>
-
-    <div class="card">
-        <div onclick="toggleTranslation()" style="cursor: pointer;">
-            <div class="word" id="eng-word">Achievement</div>
-            <div class="transcription" id="trans-word">[əˈtʃiːvmənt]</div>
-            <div class="translation" id="rus-word">Достижение</div>
-            <p style="font-size: 12px; color: #6c7883; margin: 8px 0 0 0;">Нажми на слово, чтобы увидеть перевод</p>
-        </div>
-
-        <div class="audio-controls">
-            <button class="icon-btn" onclick="speakWord()">🔊 Послушать</button>
-            <button class="icon-btn" id="mic-btn" onclick="checkPronunciation()">🎤 Произнести</button>
-        </div>
-        <div class="speech-result" id="speech-result"></div>
+    <div class="top-bar">
+        <div class="badge">🔥 <span id="streak">0</span></div>
+        <div class="badge" style="color: #fbbf24;">⚡ <span id="xp">0</span> XP</div>
+        <select class="level-select" id="level-select">
+            <option value="easy">🌱 Начальный</option>
+            <option value="medium">🚀 Средний</option>
+            <option value="hard">💎 Продвинутый</option>
+        </select>
     </div>
 
-    <button class="btn" onclick="nextWord()">Следующее слово</button>
-    <button class="btn" style="background: #ff9f0a; margin-top: 16px;" onclick="buySub()">⭐ Купить подписку</button>
+    <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="cards">🃏 Карточки</button>
+        <button type="button" class="tab-btn" data-tab="quiz">🎯 Квиз</button>
+        <button type="button" class="tab-btn" data-tab="builder">🧩 Фразы</button>
+    </div>
 
-    <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
+    <div class="screen active" id="screen-cards">
+        <div class="card">
+            <div id="card-tap-area" style="cursor: pointer;">
+                <div class="word" id="c-word">Hello</div>
+                <div class="trans" id="c-trans">[ хэло́у ]</div>
+                <div class="translation" id="c-rus">Привет</div>
+                <div style="font-size: 11px; color: #64748b;">👆 Нажми на карточку для перевода</div>
+            </div>
+            <div class="example-box">
+                <div class="example-en" id="c-ex-en">"Hello, nice to meet you!"</div>
+                <div id="c-ex-ru">«Привет, приятно познакомиться!»</div>
+            </div>
+            <div class="controls-row">
+                <button type="button" class="action-btn" id="speak-word-btn">🔊 Слово</button>
+                <button type="button" class="action-btn" id="speak-ex-btn">🗣️ Фраза</button>
+                <button type="button" class="action-btn" id="mic-btn">🎤 Тест</button>
+            </div>
+            <div class="speech-status" id="speech-status"></div>
+        </div>
+        <button type="button" class="main-btn" id="next-card-btn">Следующее слово →</button>
+    </div>
 
-        const words = [
-            { eng: "Achievement", trans: "[əˈtʃiːvmənt]", rus: "Достижение" },
-            { eng: "Confidence", trans: "[ˈkɒnfɪdəns]", rus: "Уверенность" },
-            { eng: "Opportunity", trans: "[ˌɒpəˈtjuːnəti]", rus: "Возможность" },
-            { eng: "Persistence", trans: "[pəˈsɪstəns]"
+    <div class="screen" id="screen-quiz">
+        <div class="card">
+            <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">Выбери правильный перевод:</div>
+            <div class="word" id="q-word">Decision</div>
+            <div class="trans" id="q-trans">[ диси́жн ]</div>
+        </div>
+        <div class="quiz-options" id="quiz-options"></div>
+        <button type="button" class="main-btn" id="next-quiz-btn" style="display:none;">Дальше →</button>
+    </div>
+
+    <div class="screen" id="screen-builder">
+        <div class="card">
+            <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">Собери фразу на английском:</div>
+            <div style="font-size: 18px; font-weight: 700;" id="b-rus">Я хочу выучить английский</div>
+            <div class="answer-area" id="b-answer"></div>
+            <div class="words-pool" id="b-pool"></div>
+            <div class="speech-status" id="b-status"></div>
+        </div>
+        <button type="button" class="main-btn" id="check-builder-btn">Проверить</button>
+        <button type="button" class="main-btn" id="next-builder-btn" style="display:none;">Следующая фраза →</button>
+    </div>
+
+    <button type="button" class="sub-btn" id="buy-btn">⭐ Полный доступ: 49⭐/нед • 149⭐/мес</button>
+    e;
+                    if (opt === currentItem.ru) { btn.classList.add('correct'); speak(currentItem.en); updateStats(10, false); }
+                    else { btn.classList.add('wrong'); updateStats(0, true); }
+                    document.getElementById('next-quiz-btn').style.display = 'block';
+                });
+                container.appendChild(btn);
+            });
+        }
+        document.getElementById('next-quiz-btn').addEventListener('click', () => { quizIdx++; loadQuiz(); });
+
+        function loadBuilder() {
+            const item = sentences.at(builderIdx % sentences.length);
+            document.getElementById('b-rus').innerText = item.ru;
+            document.getElementById('b-status').innerText = '';
+            document.getElementById('check-builder-btn').style.display = 'block';
+            document.getElementById('next-builder-btn').style.display = 'none';
+            selectedChips = new Array();
+            item.shuffled = item.en.map((w, i) => ({ id: i, text: w })).sort(() => Math.random() - 0.5);
+            renderBuilderAreas(item);
+        }
+
+        function renderBuilderAreas(item) {
+            const ansArea = document.getElementById('b-answer'), poolArea = document.getElementById('b-pool');
+            ansArea.innerHTML = ''; poolArea.innerHTML = '';
+            selectedChips.forEach((wordObj, idx) => {
+                const chip = document.createElement('button'); chip.className = 'chip'; chip.innerText = wordObj.text;
+                chip.addEventListener('click', () => { selectedChips.splice(idx, 1); renderBuilderAreas(item); });
+                ansArea.appendChild(chip);
+            });
+            item.shuffled.forEach(wordObj => {
+                const chip = document.createElement('button'); chip.className = 'chip';
+                if (selectedChips.some(s => s.id === wordObj.id)) chip.classList.add('used');
+    chip.innerText = wordObj.text;
+                chip.addEventListener('click', () => { selectedChips.push(wordObj); renderBuilderAreas(item); });
+                poolArea.appendChild(chip);
+            });
+        }
+
+        document.getElementById('check-builder-btn').addEventListener('click', () => {
+            const item = sentences.at(builderIdx % sentences.length);
+            const statusEl = document.getElementById('b-status');
+            if (selectedChips.map(s => s.text).join(' ') === item.en.join(' ')) {
+                statusEl.style.color = '#10b981'; statusEl.innerText = '✅ Верно! +20 XP';
+                speak(item.en.join(' ')); updateStats(20, false);
+                document.getElementById('check-builder-btn').style.display = 'none';
+                document.getElementById('next-builder-btn').style.display = 'block';
+            } else {
+                statusEl.style.color = '#ef4444'; statusEl.innerText = '❌ Попробуй переставить слова';
+                updateStats(0, true);
+            }
+        });
+        document.getElementById('next-builder-btn').addEventListener('click', () => { builderIdx++; loadBuilder(); });
+
+        document.getElementById('buy-btn').addEventListener('click', () => { tg.sendData("open_payment"); tg.close(); });
+        renderCard();
+    </script>
+</body>
+</html>
