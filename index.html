@@ -638,22 +638,33 @@ function addStat(pts, reset) {
 }
 addStat(0, false);
 
-let curAudio = null;
+let bestVoice = null;
+
+function loadBestVoice() {
+  if (!('speechSynthesis' in window)) return;
+  const voices = window.speechSynthesis.getVoices();
+  bestVoice =
+    voices.find(v => v.lang.includes('en') && (v.name.includes('Natural') || v.name.includes('Online'))) ||
+    voices.find(v => v.lang.includes('en') && v.name.includes('Google')) ||
+    voices.find(v => v.lang === 'en-US') ||
+    voices.find(v => v.lang.includes('en'));
+}
+
+if ('speechSynthesis' in window) {
+  loadBestVoice();
+  window.speechSynthesis.onvoiceschanged = loadBestVoice;
+}
 
 function say(txt) {
-  if (curAudio) {
-    curAudio.pause();
-    curAudio = null;
-  }
-  const clean = encodeURIComponent(txt.trim());
-  // Прямой живой голос Skyeng (работает в РФ без блокировок Referer)
-  const skyUrl = `https://skyeng.ru{clean}&lang=en&voice=female_1`;
-  const audio = new Audio(skyUrl);
-  curAudio = audio;
-  audio.play().catch((err) => {
-    console.log("TTS error:", err);
-    fallbackSay(txt);
-  });
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  if (!bestVoice) loadBestVoice();
+  const u = new SpeechSynthesisUtterance(txt);
+  u.lang = 'en-US';
+  if (bestVoice) u.voice = bestVoice;
+  u.rate = 0.88;
+  u.pitch = 1.05;
+  window.speechSynthesis.speak(u);
 }
 
 function say(txt) {
