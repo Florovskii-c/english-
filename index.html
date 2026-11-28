@@ -640,17 +640,23 @@ addStat(0, false);
 
 let curAudio = null;
 
-function fallbackSay(txt) {
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(txt);
-    u.lang = 'en-US';
-    const voices = window.speechSynthesis.getVoices();
-    const best = voices.find(v => v.lang.includes('en') && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Premium')));
-    if (best) u.voice = best;
-    u.rate = 0.9;
-    window.speechSynthesis.speak(u);
+function say(txt) {
+  if (curAudio) {
+    curAudio.pause();
+    curAudio = null;
   }
+  const clean = encodeURIComponent(txt.trim());
+  // Пробуем живую озвучку (Google Translate TTS / Яндекс)
+  const url = `https://google.com{clean}`;
+  const audio = new Audio(url);
+  curAudio = audio;
+  audio.play().catch(() => {
+    // Запасной вариант — студийная запись диктора из словаря Skyeng (для отдельных слов)
+    const skyUrl = `https://skyeng.ru{clean}&lang=en&voice=male_2`;
+    const audio2 = new Audio(skyUrl);
+    curAudio = audio2;
+    audio2.play().catch(() => fallbackSay(txt));
+  });
 }
 
 function say(txt) {
