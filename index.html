@@ -638,16 +638,30 @@ function addStat(pts, reset) {
 }
 addStat(0, false);
 
+let ttsAudio = new Audio();
+ttsAudio.referrerPolicy = "no-referrer";
+
 function say(txt) {
-  if (!('speechSynthesis' in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(String(txt));
-    u.lang = 'en-US';
-    u.rate = 0.88;
-    window.speechSynthesis.speak(u);
-  } catch (e) {}
+  const clean = encodeURIComponent(String(txt).trim());
+  ttsAudio.pause();
+  ttsAudio.src = `https://youdao.com{clean}&type=2`;
+  
+  ttsAudio.play().catch(() => {
+    // Запасной MP3-поток, если первый заблокирован оператором
+    ttsAudio.src = `https://dictionaryapi.dev{String(txt).trim().toLowerCase()}-us.mp3`;
+    ttsAudio.play().catch(() => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.resume();
+        const u = new SpeechSynthesisUtterance(String(txt));
+        u.lang = 'en-US';
+        u.rate = 0.88;
+        window.speechSynthesis.speak(u);
+      }
+    });
+  });
 }
+
 
 
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
