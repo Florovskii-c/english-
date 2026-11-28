@@ -638,13 +638,30 @@ function addStat(pts, reset) {
 }
 addStat(0, false);
 
-function say(txt) {
+let curAudio = null;
+
+function fallbackSay(txt) {
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(txt);
-    u.lang = 'en-US'; u.rate = 0.85;
+    u.lang = 'en-US';
+    const voices = window.speechSynthesis.getVoices();
+    const best = voices.find(v => v.lang.includes('en') && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Premium')));
+    if (best) u.voice = best;
+    u.rate = 0.9;
     window.speechSynthesis.speak(u);
   }
+}
+
+function say(txt) {
+  if (curAudio) {
+    curAudio.pause();
+    curAudio = null;
+  }
+  const url = `https://streamelements.com{encodeURIComponent(txt)}`;
+  const audio = new Audio(url);
+  curAudio = audio;
+  audio.play().catch(() => fallbackSay(txt));
 }
 
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
