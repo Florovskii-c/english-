@@ -646,16 +646,13 @@ function say(txt) {
     curAudio = null;
   }
   const clean = encodeURIComponent(txt.trim());
-  // Пробуем живую озвучку (Google Translate TTS / Яндекс)
-  const url = `https://google.com{clean}`;
-  const audio = new Audio(url);
+  // Прямой живой голос Skyeng (работает в РФ без блокировок Referer)
+  const skyUrl = `https://skyeng.ru{clean}&lang=en&voice=female_1`;
+  const audio = new Audio(skyUrl);
   curAudio = audio;
-  audio.play().catch(() => {
-    // Запасной вариант — студийная запись диктора из словаря Skyeng (для отдельных слов)
-    const skyUrl = `https://skyeng.ru{clean}&lang=en&voice=male_2`;
-    const audio2 = new Audio(skyUrl);
-    curAudio = audio2;
-    audio2.play().catch(() => fallbackSay(txt));
+  audio.play().catch((err) => {
+    console.log("TTS error:", err);
+    fallbackSay(txt);
   });
 }
 
